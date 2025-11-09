@@ -1,15 +1,20 @@
 import { Text, View } from '@/components/Themed';
+import Colors from '@/constants/Colors'; // Importamos Colors
 import { supabase } from '@/lib/supabase';
-import { Stack, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet } from 'react-native';
-
-// 1. ¡Importamos las nuevas librerías que instalamos!
 import * as Print from 'expo-print';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
+import React, { useEffect, useState } from 'react';
+import {
+  Alert,
+  Pressable,
+  StyleSheet,
+  useColorScheme, // Importamos useColorScheme
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-// 2. Definimos el "tipo" de datos que necesitamos
 type Pet = {
+// ... (tipo sin cambios)
   id: string;
   nombre: string;
   especie: 'Gato' | 'Perro';
@@ -24,8 +29,11 @@ export default function PDFReportScreen() {
   const [pet, setPet] = useState<Pet | null>(null);
   const [userEmail, setUserEmail] = useState<string | undefined>('');
 
-  // 3. Usamos useEffect para cargar los datos de la mascota Y del usuario
+  const colorScheme = useColorScheme() ?? 'light';
+  const styles = getStyles(colorScheme);
+
   useEffect(() => {
+// ... (lógica de useEffect sin cambios)
     if (!id) return;
 
     async function fetchData() {
@@ -35,7 +43,7 @@ export default function PDFReportScreen() {
         .select('*')
         .eq('id', id)
         .single();
-      
+
       if (petError) {
         Alert.alert('Error', 'Could not load pet data.');
       } else {
@@ -43,7 +51,9 @@ export default function PDFReportScreen() {
       }
 
       // Busca el email del usuario
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (user) {
         setUserEmail(user.email);
       }
@@ -51,18 +61,16 @@ export default function PDFReportScreen() {
     fetchData();
   }, [id]);
 
-  // 4. ¡LA FUNCIÓN CLAVE! Aquí se genera el PDF
   const generateAndSharePdf = async () => {
+// ... (lógica de generateAndSharePdf sin cambios, ya estaba en inglés)
     if (!pet) return;
 
-    // 5. Creamos el contenido del PDF usando HTML
-    // (Esta es la forma más fácil de darle estilo a un PDF)
     const htmlContent = `
       <html>
         <head>
           <style>
             body { font-family: sans-serif; padding: 20px; }
-            h1 { color: #007AFF; text-align: center; }
+            h1 { color: ${Colors.light.tint}; text-align: center; }
             h2 { border-bottom: 2px solid #eee; padding-bottom: 5px; }
             .section { margin-bottom: 20px; }
             .label { font-weight: bold; }
@@ -76,8 +84,12 @@ export default function PDFReportScreen() {
             <p><span class="label">Name:</span> ${pet.nombre}</p>
             <p><span class="label">Species:</span> ${pet.especie}</p>
             <p><span class="label">Gender:</span> ${pet.genero || 'N/A'}</p>
-            <p><span class="label">Date of Birth:</span> ${pet.fecha_nacimiento || 'N/A'}</p>
-            <p><span class="label">Chip Number:</span> ${pet.numero_chip || 'N/A'}</p>
+            <p><span class="label">Date of Birth:</span> ${
+              pet.fecha_nacimiento || 'N/A'
+            }</p>
+            <p><span class="label">Chip Number:</span> ${
+              pet.numero_chip || 'N/A'
+            }</p>
           </div>
 
           <div class="section">
@@ -95,11 +107,8 @@ export default function PDFReportScreen() {
     `;
 
     try {
-      // 6. Usamos 'expo-print' para convertir el HTML en un PDF
       const { uri } = await Print.printToFileAsync({ html: htmlContent });
-      
-      // 7. Usamos 'expo-sharing' para abrir el menú "Compartir"
-      // (¡Esto solo funciona en un teléfono real, no en el simulador!)
+
       if (!(await Sharing.isAvailableAsync())) {
         Alert.alert('Error', 'Sharing is not available on this device.');
         return;
@@ -109,71 +118,77 @@ export default function PDFReportScreen() {
         mimeType: 'application/pdf',
         dialogTitle: 'Share Pet Report',
       });
-
     } catch (error) {
       Alert.alert('Error', 'Failed to generate PDF.');
       console.error(error);
     }
   };
 
-  // 8. Pantalla de Carga
   if (!pet) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Loading Report Data...</Text>
-      </View>
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.container}>
+          <Text style={styles.title}>Loading Report Data...</Text>
+        </View>
+      </SafeAreaView>
     );
   }
 
-  // 9. La Pantalla Principal
   return (
-    <View style={styles.container}>
-      <Stack.Screen options={{ title: `Report for ${pet.nombre}` }} />
-      
-      <Text style={styles.title}>Generate Report for {pet.nombre}</Text>
-      <Text style={styles.subtitle}>
-        This tool will generate a PDF document with your pet's key information, ready to be shared with a vet or caregiver.
-      </Text>
-      
-      <Pressable style={styles.button} onPress={generateAndSharePdf}>
-        <Text style={styles.buttonText}>Generate & Share PDF</Text>
-      </Pressable>
-    </View>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        <Stack.Screen options={{ title: `Report for ${pet.nombre}` }} />
+
+        <Text style={styles.title}>Generate Report for {pet.nombre}</Text>
+        <Text style={styles.subtitle}>
+          This tool will generate a PDF document with your pet's key information,
+          ready to be shared with a vet or caregiver.
+        </Text>
+
+        <Pressable style={styles.button} onPress={generateAndSharePdf}>
+          <Text style={styles.buttonText}>Generate & Share PDF</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
-// 10. Estilos
-const styles = StyleSheet.create({
-  container: { 
-    flex: 1, 
-    alignItems: 'center', 
-    justifyContent: 'center', 
-    padding: 20,
-    backgroundColor: '#1C1C1E',
-  },
-  title: { 
-    fontSize: 22, 
-    fontWeight: 'bold', 
-    color: '#FFF',
-    textAlign: 'center',
-    marginBottom: 15,
-  },
-  subtitle: { 
-    fontSize: 16, 
-    color: '#888', 
-    textAlign: 'center',
-    marginBottom: 30,
-  },
-  button: {
-    backgroundColor: '#007AFF',
-    padding: 15,
-    borderRadius: 8,
-    width: '100%',
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: 'white',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-});
+const getStyles = (theme: 'light' | 'dark') =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: Colors[theme].background,
+    },
+    container: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 20,
+      backgroundColor: Colors[theme].background,
+    },
+    title: {
+      fontSize: 22,
+      fontWeight: 'bold',
+      color: Colors[theme].text,
+      textAlign: 'center',
+      marginBottom: 15,
+    },
+    subtitle: {
+      fontSize: 16,
+      color: Colors[theme].icon,
+      textAlign: 'center',
+      marginBottom: 30,
+    },
+    button: {
+      backgroundColor: Colors[theme].tint,
+      padding: 15,
+      borderRadius: 12,
+      width: '100%',
+      alignItems: 'center',
+    },
+    buttonText: {
+      color: 'white',
+      fontSize: 18,
+      fontWeight: 'bold',
+    },
+  });

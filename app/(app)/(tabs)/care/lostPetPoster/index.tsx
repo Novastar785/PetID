@@ -1,8 +1,16 @@
 import { Text, View } from '@/components/Themed';
+import Colors from '@/constants/Colors'; // Importamos Colors
 import { supabase } from '@/lib/supabase';
 import { Link, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet } from 'react-native';
+import {
+  Alert,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  useColorScheme, // Importamos useColorScheme
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type Pet = {
   id: string;
@@ -11,6 +19,8 @@ type Pet = {
 
 export default function SelectPetScreen() {
   const [pets, setPets] = useState<Pet[]>([]);
+  const colorScheme = useColorScheme() ?? 'light';
+  const styles = getStyles(colorScheme);
 
   useFocusEffect(
     useCallback(() => {
@@ -27,44 +37,73 @@ export default function SelectPetScreen() {
   );
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.infoText}>Select the pet you want to generate a poster for:</Text>
-      <FlatList
-        data={pets}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          // ¡Aquí está tu enrutado dinámico!
-          // Apunta a la nueva pantalla [id].tsx
-          <Link href={`/care/lostPetPoster/${item.id}`} asChild>
-            <Pressable>
-              <View style={styles.petItem}>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        <Text style={styles.infoText}>
+          Select the pet you want to generate a poster for:
+        </Text>
+        <FlatList
+          data={pets}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <Link href={`/(app)/(tabs)/care/lostPetPoster/${item.id}`} asChild>
+              <Pressable style={styles.petItem}>
                 <Text style={styles.petName}>{item.nombre}</Text>
                 <Text style={styles.arrow}>→</Text>
-              </View>
-            </Pressable>
-          </Link>
-        )}
-        ListEmptyComponent={() => (
-          <Text style={styles.emptyText}>No pets found.</Text>
-        )}
-      />
-    </View>
+              </Pressable>
+            </Link>
+          )}
+          ListEmptyComponent={() => (
+            <Text style={styles.emptyText}>No pets found.</Text>
+          )}
+        />
+      </View>
+    </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#1C1C1E' },
-  infoText: { fontSize: 16, color: '#ccc', textAlign: 'center', marginBottom: 20 },
-  petItem: {
-    padding: 20,
-    backgroundColor: '#2C2C2E',
-    borderRadius: 8,
-    marginBottom: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  petName: { fontSize: 18, fontWeight: 'bold', color: '#fff' },
-  arrow: { fontSize: 18, color: '#007AFF' },
-  emptyText: { textAlign: 'center', marginTop: 50, fontSize: 16, color: '#888' },
-});
+// Estilos idénticos a generateReport/index.tsx
+const getStyles = (theme: 'light' | 'dark') =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: Colors[theme].background,
+    },
+    container: {
+      flex: 1,
+      padding: 20,
+      backgroundColor: Colors[theme].background,
+    },
+    infoText: {
+      fontSize: 16,
+      color: Colors[theme].icon,
+      textAlign: 'center',
+      marginBottom: 20,
+    },
+    petItem: {
+      padding: 20,
+      backgroundColor: Colors[theme].card,
+      borderRadius: 12,
+      marginBottom: 10,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: Colors[theme].border,
+    },
+    petName: {
+      fontSize: 18,
+      fontWeight: 'bold',
+      color: Colors[theme].text,
+    },
+    arrow: {
+      fontSize: 18,
+      color: Colors[theme].tint,
+    },
+    emptyText: {
+      textAlign: 'center',
+      marginTop: 50,
+      fontSize: 16,
+      color: Colors[theme].icon,
+    },
+  });

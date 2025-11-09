@@ -1,4 +1,7 @@
+import { Text, View } from '@/components/Themed'; // ¡Usamos Themed!
+import Colors from '@/constants/Colors'; // Importamos Colors
 import { supabase } from '@/lib/supabase';
+import { Ionicons } from '@expo/vector-icons'; // Importamos Ionicons
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import {
@@ -7,11 +10,12 @@ import {
   Pressable,
   SectionList,
   StyleSheet,
-  Text,
-  View,
+  useColorScheme, // Importamos useColorScheme
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type Reminder = {
+// ... (tipo sin cambios)
   id: string;
   title: string;
   status: 'pending' | 'completed' | 'cancelled';
@@ -21,14 +25,26 @@ type Reminder = {
 };
 
 export default function RemindersIndexScreen() {
-  const [sections, setSections] = useState<{ title: string; data: Reminder[] }[]>([]);
+  const [sections, setSections] = useState<
+    { title: string; data: Reminder[] }[]
+  >([]);
   const [loading, setLoading] = useState(true);
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+  const [expandedSections, setExpandedSections] = useState<
+    Record<string, boolean>
+  >({});
+
+  const colorScheme = useColorScheme() ?? 'light';
+  const styles = getStyles(colorScheme);
+  const tintColor = Colors[colorScheme].tint;
+  const iconColor = Colors[colorScheme].icon;
 
   async function fetchReminders() {
+// ... (lógica de fetch sin cambios)
     setLoading(true);
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) {
       Alert.alert('Error', 'No user session found.');
       setLoading(false);
@@ -74,8 +90,8 @@ export default function RemindersIndexScreen() {
     }, [])
   );
 
-  // ✅ Cambiar expand/collapse
   const toggleSection = (title: string) => {
+// ... (lógica sin cambios)
     setExpandedSections((prev) => ({
       ...prev,
       [title]: !prev[title],
@@ -84,6 +100,7 @@ export default function RemindersIndexScreen() {
 
   const renderReminder = ({ item }: { item: Reminder }) => {
     const date = new Date(item.start_datetime);
+// ... (lógica de formato de fecha sin cambios)
     const formattedDate = date.toLocaleString([], {
       month: 'short',
       day: 'numeric',
@@ -91,6 +108,7 @@ export default function RemindersIndexScreen() {
       minute: '2-digit',
     });
 
+    // Los colores de estado son semánticos, los dejamos fijos
     const statusColor =
       item.status === 'completed'
         ? '#34C759'
@@ -101,8 +119,7 @@ export default function RemindersIndexScreen() {
     return (
       <Pressable
         style={styles.card}
-        onPress={() => router.push(`/reminders/${item.id}`)}
-      >
+        onPress={() => router.push(`/reminders/${item.id}`)}>
         <View style={styles.cardHeader}>
           <Text style={styles.cardTitle}>{item.title}</Text>
           <View style={[styles.statusBadge, { backgroundColor: statusColor }]}>
@@ -110,7 +127,8 @@ export default function RemindersIndexScreen() {
           </View>
         </View>
         <Text style={styles.cardSub}>
-          {item.type === 'recurring' ? '🔁 Recurring' : '📅 Event'} • {formattedDate}
+          {item.type === 'recurring' ? '🔁 Recurring' : '📅 Event'} •{' '}
+          {formattedDate}
         </Text>
       </Pressable>
     );
@@ -118,107 +136,160 @@ export default function RemindersIndexScreen() {
 
   if (loading) {
     return (
+      // Usamos Themed View para el loader
       <View style={styles.loaderContainer}>
-        <ActivityIndicator size="large" color="#0a84ff" />
+        <ActivityIndicator size="large" color={tintColor} />
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.mainTitle}>Reminders</Text>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        <Text style={styles.mainTitle}>Reminders</Text>
 
-      {sections.length === 0 ? (
-        <Text style={styles.noReminders}>No reminders yet.</Text>
-      ) : (
-        <SectionList
-          sections={sections}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item, section }) =>
-            expandedSections[section.title] ? renderReminder({ item }) : null
-          }
-          renderSectionHeader={({ section: { title, data } }) => {
-            const isExpanded = expandedSections[title];
-            return (
-              <Pressable
-                onPress={() => toggleSection(title)}
-                style={styles.sectionHeaderRow}
-              >
-                <Text style={styles.sectionHeader}>
-                  {isExpanded ? '▼' : '▶'}  🐾 {title}
-                </Text>
-                <Text style={styles.sectionCount}>{data.length}</Text>
-              </Pressable>
-            );
-          }}
-          contentContainerStyle={{ paddingBottom: 120 }}
-        />
-      )}
+        {sections.length === 0 ? (
+          <Text style={styles.noReminders}>No reminders yet.</Text>
+        ) : (
+          <SectionList
+            sections={sections}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item, section }) =>
+              expandedSections[section.title] ? renderReminder({ item }) : null
+            }
+            renderSectionHeader={({ section: { title, data } }) => {
+              const isExpanded = expandedSections[title];
+              return (
+                <Pressable
+                  onPress={() => toggleSection(title)}
+                  style={styles.sectionHeaderRow}>
+                  <Text style={styles.sectionHeader}>
+                    {isExpanded ? '▼' : '▶'} 🐾 {title}
+                  </Text>
+                  <Text style={styles.sectionCount}>{data.length}</Text>
+                </Pressable>
+              );
+            }}
+            contentContainerStyle={{ paddingBottom: 120 }}
+          />
+        )}
 
-      {/* 🟦 Floating Action Button */}
-      <Pressable
-        style={styles.fab}
-        onPress={() => router.push('/reminders/create')}
-      >
-        <Text style={styles.fabText}>＋</Text>
-      </Pressable>
-    </View>
+        {/* FAB usa el tintColor */}
+        <Pressable
+          style={styles.fab}
+          onPress={() => router.push('/reminders/create')}>
+          {/* Usamos Ionicons para el FAB */}
+          <Ionicons name="add" size={30} color="white" />
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#1C1C1E', padding: 20 },
-  loaderContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  mainTitle: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#FFF',
-    marginBottom: 15,
-    textAlign: 'center',
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 20,
-    marginBottom: 8,
-  },
-  sectionHeader: { fontSize: 18, fontWeight: '600', color: '#0A84FF' },
-  sectionCount: {
-    fontSize: 14,
-    color: '#999',
-    backgroundColor: '#2C2C2E',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  noReminders: { color: '#999', textAlign: 'center', marginTop: 40, fontSize: 16 },
-  card: {
-    backgroundColor: '#2C2C2E',
-    padding: 16,
-    borderRadius: 10,
-    marginBottom: 10,
-  },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cardTitle: { fontSize: 17, fontWeight: 'bold', color: '#FFF' },
-  cardSub: { color: '#CCC', fontSize: 14, marginTop: 4 },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 },
-  statusText: { color: '#000', fontWeight: 'bold', fontSize: 12 },
-  fab: {
-    position: 'absolute',
-    right: 20,
-    bottom: 30,
-    backgroundColor: '#007AFF',
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 6,
-    shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 3 },
-  },
-  fabText: { color: '#FFF', fontSize: 34, lineHeight: 36, fontWeight: 'bold' },
-});
+// Estilos dinámicos
+const getStyles = (theme: 'light' | 'dark') =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: Colors[theme].background,
+    },
+    container: {
+      flex: 1,
+      backgroundColor: Colors[theme].background,
+      padding: 20,
+    },
+    loaderContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: Colors[theme].background,
+    },
+    mainTitle: {
+      fontSize: 26,
+      fontWeight: 'bold',
+      color: Colors[theme].text,
+      marginBottom: 15,
+      textAlign: 'center',
+    },
+    sectionHeaderRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginTop: 20,
+      marginBottom: 8,
+    },
+    sectionHeader: {
+      fontSize: 18,
+      fontWeight: '600',
+      color: Colors[theme].tint,
+    },
+    sectionCount: {
+      fontSize: 14,
+      color: Colors[theme].icon,
+      backgroundColor: Colors[theme].card,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 6,
+    },
+    noReminders: {
+      color: Colors[theme].icon,
+      textAlign: 'center',
+      marginTop: 40,
+      fontSize: 16,
+    },
+    card: {
+      backgroundColor: Colors[theme].card,
+      padding: 16,
+      borderRadius: 10,
+      marginBottom: 10,
+      borderWidth: 1,
+      borderColor: Colors[theme].border,
+    },
+    cardHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    cardTitle: {
+      fontSize: 17,
+      fontWeight: 'bold',
+      color: Colors[theme].text,
+    },
+    cardSub: {
+      color: Colors[theme].icon,
+      fontSize: 14,
+      marginTop: 4,
+    },
+    statusBadge: {
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 6,
+    },
+    statusText: {
+      color: '#000', // Texto negro se ve bien en verde/amarillo/rojo
+      fontWeight: 'bold',
+      fontSize: 12,
+    },
+    fab: {
+      position: 'absolute',
+      right: 20,
+      bottom: 30,
+      backgroundColor: Colors[theme].tint,
+      width: 60,
+      height: 60,
+      borderRadius: 30,
+      justifyContent: 'center',
+      alignItems: 'center',
+      elevation: 6,
+      shadowColor: '#000',
+      shadowOpacity: 0.3,
+      shadowRadius: 5,
+      shadowOffset: { width: 0, height: 3 },
+    },
+    fabText: {
+      color: '#FFF',
+      fontSize: 34,
+      lineHeight: 36,
+      fontWeight: 'bold',
+    },
+  });

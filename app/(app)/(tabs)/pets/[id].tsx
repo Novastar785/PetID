@@ -1,17 +1,36 @@
-import { Text, View } from '@/components/Themed';
+import { useThemeColor } from '@/components/Themed';
+import Colors from '@/constants/Colors';
 import { supabase } from '@/lib/supabase';
-import { Alert, Image, Pressable, ScrollView, StyleSheet } from 'react-native';
-// ¡CAMBIO! Importamos 'router' (aunque ya lo tenías)
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useState } from 'react';
+import {
+  Alert,
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function PetProfileScreen() {
-  const { id } = useLocalSearchParams(); 
+  const { id } = useLocalSearchParams();
   const [loading, setLoading] = useState(true);
-  const [pet, setPet] = useState<any>(null); 
+  const [pet, setPet] = useState<any>(null);
+  const [isQrModalVisible, setIsQrModalVisible] = useState(false);
 
-  // (Esta lógica de 'useFocusEffect' es 100% correcta)
+  const colorScheme = useColorScheme() ?? 'light';
+  const styles = getStyles(colorScheme);
+  const tintColor = Colors[colorScheme].tint;
+  const avatarBg = useThemeColor({ light: '#eee', dark: '#333' }, 'background');
+  const cardColor = Colors[colorScheme].card;
+  const textColor = Colors[colorScheme].text;
+
   useFocusEffect(
     useCallback(() => {
       async function fetchPetProfile() {
@@ -21,7 +40,6 @@ export default function PetProfileScreen() {
           setLoading(false);
           return;
         }
-        // (Convertimos 'id' a string por si acaso)
         const { data, error } = await supabase
           .from('pets')
           .select('*')
@@ -40,15 +58,14 @@ export default function PetProfileScreen() {
   );
 
   const handleDeletePet = async () => {
-    // (Esta lógica de 'handleDeletePet' es 100% correcta)
     Alert.alert(
-      "Delete Pet",
-      "Are you sure you want to delete this pet? This action cannot be undone.",
+      'Delete Pet',
+      'Are you sure you want to delete this pet? This action cannot be undone.',
       [
-        { text: "Cancel", style: "cancel" },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: "Delete",
-          style: "destructive",
+          text: 'Delete',
+          style: 'destructive',
           onPress: async () => {
             if (!id) return;
             const { error } = await supabase
@@ -60,7 +77,7 @@ export default function PetProfileScreen() {
               Alert.alert('Error', 'Failed to delete pet: ' + error.message);
             } else {
               Alert.alert('Success!', 'Pet deleted successfully.');
-              router.replace('/(app)/(tabs)/pets'); 
+              router.replace('/(app)/(tabs)/pets');
             }
           },
         },
@@ -77,67 +94,241 @@ export default function PetProfileScreen() {
   }
 
   if (!pet) {
-    // (Esta pantalla de 'Pet not found' es 100% correcta)
     return (
       <View style={styles.container}>
         <Text style={styles.title}>Pet not found.</Text>
-        <Pressable style={styles.button} onPress={() => router.back()}>
+        <Pressable
+          style={[styles.button, { backgroundColor: tintColor }]}
+          onPress={() => router.back()}>
           <Text style={styles.buttonText}>Go Back</Text>
         </Pressable>
       </View>
     );
   }
 
+  const displayEspecie = pet.especie === 'Gato' ? 'Cat' : 'Dog';
+  const displayGenero =
+    pet.genero === 'Macho'
+      ? 'Male'
+      : pet.genero === 'Hembra'
+      ? 'Female'
+      : null;
+
+  // --- ¡AQUÍ ESTÁ EL CAMBIO! ---
+  // Usamos una URL placeholder. En producción, la cambiarías por tu URL real.
+  const publicPetUrl = `https://petid.app/pet/${pet.id}`;
+
   return (
-    <ScrollView style={styles.container}>
-      {/* (El avatar y el título son correctos) */}
-      <View style={styles.avatarContainer}>
-        <View style={styles.avatar}>
-          {pet.foto_url ? (
-            <Image source={{ uri: pet.foto_url }} style={styles.avatarImage} />
-          ) : (
-            <Ionicons name="paw" size={80} color="#007AFF" />
+    <SafeAreaView style={styles.safeArea}>
+      {/* --- MODAL DEL CÓDIGO QR --- */}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={isQrModalVisible}
+        onRequestClose={() => setIsQrModalVisible(false)}>
+        <Pressable
+          style={styles.modalContainer}
+          onPress={() => setIsQrModalVisible(false)}>
+          <View
+            style={[styles.modalContent, { backgroundColor: cardColor }]}
+            onStartShouldSetResponder={() => true}>
+            <Text style={styles.modalTitle}>Pet ID: {pet.nombre}</Text>
+            <View style={styles.qrContainer}>
+              <QRCode
+                // ¡AQUÍ SE USA LA URL PÚBLICA!
+                value={publicPetUrl}
+                size={250}
+                backgroundColor="white"
+                color={textColor}
+              />
+            </View>
+            <Text style={styles.modalSubtitle}>
+              Scan this QR to see the public pet profile.
+            </Text>
+            <Pressable
+              style={[styles.button, { backgroundColor: tintColor }]}
+              onPress={() => setIsQrModalVisible(false)}>
+              <Text style={styles.buttonText}>Close</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
+
+      {/* --- Contenido de la Pantalla --- */}
+      <ScrollView style={styles.container}>
+        <View style={styles.avatarContainer}>
+          <View
+            style={[
+              styles.avatar,
+              { backgroundColor: avatarBg, borderColor: tintColor },
+            ]}>
+            {pet.foto_url ? (
+              <Image source={{ uri: pet.foto_url }} style={styles.avatarImage} />
+            ) : (
+              <Ionicons name="paw" size={80} color={tintColor} />
+            )}
+          </View>
+        </View>
+        <Text style={styles.title}>{pet.nombre}</Text>
+
+        <View style={styles.detailsContainer}>
+          {pet.especie && (
+            <Text style={styles.detailText}>Species: {displayEspecie}</Text>
+          )}
+          {displayGenero && (
+            <Text style={styles.detailText}>Gender: {displayGenero}</Text>
+          )}
+          {pet.fecha_nacimiento && (
+            <Text style={styles.detailText}>Born: {pet.fecha_nacimiento}</Text>
+          )}
+          {pet.numero_chip && (
+            <Text style={styles.detailText}>Chip: {pet.numero_chip}</Text>
+          )}
+          {pet.notas && (
+            <Text style={styles.detailText}>Notes: {pet.notas}</Text>
           )}
         </View>
-      </View>
-      <Text style={styles.title}>{pet.nombre}</Text>
 
-      {/* (Los detalles son correctos) */}
-      <View style={styles.detailsContainer}>
-        {pet.especie && <Text style={styles.detailText}>Species: {pet.especie}</Text>}
-        {pet.genero && <Text style={styles.detailText}>Gender: {pet.genero}</Text>}
-        {pet.fecha_nacimiento && <Text style={styles.detailText}>Born: {pet.fecha_nacimiento}</Text>}
-        {pet.numero_chip && <Text style={styles.detailText}>Chip: {pet.numero_chip}</Text>}
-        {pet.notas && <Text style={styles.detailText}>Notes: {pet.notas}</Text>}
-      </View>
+        {/* --- Botones --- */}
+        <Pressable
+          style={[styles.button, { backgroundColor: tintColor }]}
+          onPress={() => setIsQrModalVisible(true)}>
+          <View style={styles.buttonContent}>
+            <Ionicons name="qr-code-outline" size={20} color="white" />
+            <Text style={styles.buttonText}>Show Pet ID (QR)</Text>
+          </View>
+        </Pressable>
 
-      {/* --- ¡CAMBIO CLAVE AQUÍ! --- */}
-      {/* Arreglamos la ruta (quitamos 'Pet' de 'editPet') */}
-      <Pressable 
-        style={styles.button} 
-        onPress={() => router.push(`/(app)/(tabs)/pets/edit/${pet.id}`)}
-      >
-        <Text style={styles.buttonText}>Edit Pet</Text>
-      </Pressable>
-      {/* --- FIN DEL CAMBIO --- */}
+        <Pressable
+          style={[styles.button, { backgroundColor: tintColor }]}
+          onPress={() => router.push(`/(app)/(tabs)/pets/edit/${pet.id}`)}>
+          <View style={styles.buttonContent}>
+            <Ionicons name="pencil-outline" size={20} color="white" />
+            <Text style={styles.buttonText}>Edit Pet</Text>
+          </View>
+        </Pressable>
 
-      <Pressable style={styles.deleteButton} onPress={handleDeletePet}>
-        <Text style={styles.buttonText}>Delete Pet</Text>
-      </Pressable>
-    </ScrollView>
+        <Pressable style={styles.deleteButton} onPress={handleDeletePet}>
+          <View style={styles.buttonContent}>
+            <Ionicons name="trash-outline" size={20} color="white" />
+            <Text style={styles.buttonText}>Delete Pet</Text>
+          </View>
+        </Pressable>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-// (Los estilos no cambian)
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#1C1C1E', },
-  avatarContainer: { alignItems: 'center', marginVertical: 20, },
-  avatar: { width: 150, height: 150, borderRadius: 75, backgroundColor: '#333', justifyContent: 'center', alignItems: 'center', overflow: 'hidden', borderWidth: 3, borderColor: '#007AFF', },
-  avatarImage: { width: '100%', height: '100%', },
-  title: { fontSize: 28, fontWeight: 'bold', marginBottom: 20, textAlign: 'center', color: '#FFF', },
-  detailsContainer: { backgroundColor: '#2C2C2E', borderRadius: 10, padding: 15, marginBottom: 30, },
-  detailText: { fontSize: 18, color: '#E0E0E0', marginBottom: 8, },
-  button: { backgroundColor: '#007AFF', padding: 15, borderRadius: 8, width: '100%', alignItems: 'center', marginBottom: 15, },
-  buttonText: { color: 'white', fontSize: 18, fontWeight: 'bold', },
-  deleteButton: { backgroundColor: '#FF3B30', padding: 15, borderRadius: 8, width: '100%', alignItems: 'center', marginBottom: 50, },
-});
+const getStyles = (theme: 'light' | 'dark') =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: Colors[theme].background,
+    },
+    container: {
+      flex: 1,
+      padding: 20,
+      backgroundColor: Colors[theme].background,
+    },
+    avatarContainer: {
+      alignItems: 'center',
+      marginVertical: 20,
+    },
+    avatar: {
+      width: 150,
+      height: 150,
+      borderRadius: 75,
+      justifyContent: 'center',
+      alignItems: 'center',
+      overflow: 'hidden',
+      borderWidth: 3,
+    },
+    avatarImage: {
+      width: '100%',
+      height: '100%',
+    },
+    title: {
+      fontSize: 28,
+      fontWeight: 'bold',
+      marginBottom: 20,
+      textAlign: 'center',
+      color: Colors[theme].text,
+    },
+    detailsContainer: {
+      backgroundColor: Colors[theme].card,
+      borderRadius: 12,
+      padding: 20,
+      marginBottom: 30,
+      borderWidth: 1,
+      borderColor: Colors[theme].border,
+    },
+    detailText: {
+      fontSize: 18,
+      color: Colors[theme].text,
+      marginBottom: 10,
+    },
+    button: {
+      padding: 15,
+      borderRadius: 12,
+      width: '100%',
+      alignItems: 'center',
+      marginBottom: 15,
+    },
+    buttonContent: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: 'transparent',
+    },
+    buttonText: {
+      color: 'white',
+      fontSize: 18,
+      fontWeight: 'bold',
+      marginLeft: 10,
+    },
+    deleteButton: {
+      backgroundColor: '#FF3B30',
+      padding: 15,
+      borderRadius: 12,
+      width: '100%',
+      alignItems: 'center',
+      marginBottom: 50,
+    },
+    modalContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    },
+    modalContent: {
+      padding: 20,
+      borderRadius: 12,
+      width: '85%',
+      alignItems: 'center',
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.25,
+      shadowRadius: 4,
+      elevation: 5,
+    },
+    modalTitle: {
+      fontSize: 22,
+      fontWeight: 'bold',
+      color: Colors[theme].text,
+      marginBottom: 20,
+    },
+    qrContainer: {
+      padding: 20,
+      backgroundColor: 'white',
+      borderRadius: 8,
+      marginBottom: 20,
+    },
+    modalSubtitle: {
+      fontSize: 14,
+      color: Colors[theme].icon,
+      textAlign: 'center',
+      marginBottom: 25,
+    },
+  });
