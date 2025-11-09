@@ -1,59 +1,61 @@
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { requestNotificationPermissions } from '@/lib/notifications';
+import { supabase } from '@/lib/supabase';
+import * as Notifications from 'expo-notifications';
+import { router, Slot } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import 'react-native-reanimated';
+import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 
-import { useColorScheme } from '@/components/useColorScheme';
+// ¡NUEVA IMPORTACIÓN!
+import Colors from '@/constants/Colors';
+import * as SystemUI from 'expo-system-ui';
 
-export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
-} from 'expo-router';
-
-export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: '(tabs)',
-};
-
-// Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-    ...FontAwesome.font,
-  });
+  useEffect(() => {
+    async function initApp() {
+      // --- ¡NUEVO CAMBIO! ---
+      // 1. Hacemos que la app sea "edge-to-edge"
+      // Le decimos a la barra de Android que sea transparente
+      // y que use nuestro color de fondo (blanco).
+      if (Platform.OS === 'android') {
+        SystemUI.setBackgroundColorAsync(Colors.light.background);
+      }
+      // --- FIN DEL CAMBIO ---
 
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
-  useEffect(() => {
-    if (error) throw error;
-  }, [error]);
+      // (El resto de 'initApp' no cambia)
+      if (Platform.OS === 'android') {
+        await Notifications.setNotificationChannelAsync('reminders', {
+          name: 'Reminders',
+          importance: Notifications.AndroidImportance.HIGH,
+          sound: 'default',
+        });
+      }
+      await requestNotificationPermissions();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        router.replace('/home'); 
+      } else {
+        router.replace('/login');
+      }
+      SplashScreen.hideAsync();
 
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
+      const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (session) {
+          router.replace('/home');
+        } else {
+          router.replace('/login');
+        }
+      });
 
-  if (!loaded) {
-    return null;
-  }
+      return () => {
+        listener.subscription.unsubscribe();
+      };
+    }
+    initApp();
+  }, []);
 
-  return <RootLayoutNav />;
-}
-
-function RootLayoutNav() {
-  const colorScheme = useColorScheme();
-
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
-  );
+  // (Esto no cambia)
+  return <Slot />;
 }
