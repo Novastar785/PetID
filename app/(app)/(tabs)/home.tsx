@@ -162,15 +162,15 @@ const getStyles = (theme: 'light' | 'dark') =>
       padding: 20,
     },
     title: {
-      fontSize: 28,
+      fontSize: 32, // --- CAMBIO: Tamaño aumentado
       fontWeight: 'bold',
       color: Colors[theme].text,
       marginBottom: 5,
     },
     subtitle: {
-      fontSize: 18,
+      fontSize: 18, // --- CAMBIO: Tamaño aumentado
       color: Colors[theme].icon,
-      marginBottom: 25,
+      marginBottom: 30, // --- CAMBIO: Más espacio
     },
     quickActionsContainer: {
       flexDirection: 'row',
@@ -186,6 +186,12 @@ const getStyles = (theme: 'light' | 'dark') =>
       alignItems: 'center',
       borderWidth: 1,
       borderColor: Colors[theme].border,
+      // --- CAMBIO: Sombra añadida ---
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.05,
+      shadowRadius: 4,
+      elevation: 2,
     },
     quickActionText: {
       color: Colors[theme].text,
@@ -197,7 +203,7 @@ const getStyles = (theme: 'light' | 'dark') =>
       marginBottom: 30,
     },
     sectionTitle: {
-      fontSize: 22,
+      fontSize: 24, // --- CAMBIO: Tamaño aumentado
       fontWeight: 'bold',
       color: Colors[theme].text,
       marginBottom: 15,
@@ -210,6 +216,12 @@ const getStyles = (theme: 'light' | 'dark') =>
       marginBottom: 10,
       borderWidth: 1,
       borderColor: Colors[theme].border,
+      // --- CAMBIO: Sombra añadida (más sutil) ---
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.05,
+      shadowRadius: 2,
+      elevation: 2,
     },
     // --- NUEVO ESTILO ---
     emptyReminderCard: {

@@ -12,7 +12,9 @@ import React, { useState } from 'react';
 import {
   Alert,
   Image,
+  KeyboardAvoidingView, // --- CAMBIO: Importado
   LogBox,
+  Platform, // --- CAMBIO: Importado
   Pressable,
   ScrollView,
   StyleSheet,
@@ -174,96 +176,103 @@ export default function AddPetScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView style={styles.container}>
-        <Text style={styles.title}>Add New Pet</Text>
+      {/* --- CAMBIO: Envolvemos el ScrollView --- */}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScrollView style={styles.container}>
+          <Text style={styles.title}>Add New Pet</Text>
 
-        <View style={styles.avatarContainer}>
-          <Pressable style={styles.avatar} onPress={pickImage}>
-            {localImage ? (
-              <Image
-                source={{ uri: localImage.uri }}
-                style={styles.avatarImage}
-              />
-            ) : (
-              <Ionicons name="paw" size={60} color={tintColor} />
-            )}
-            <View style={styles.cameraButton}>
-              <Text style={styles.cameraIcon}>📷</Text>
-            </View>
-          </Pressable>
-        </View>
+          <View style={styles.avatarContainer}>
+            <Pressable style={styles.avatar} onPress={pickImage}>
+              {localImage ? (
+                <Image
+                  source={{ uri: localImage.uri }}
+                  style={styles.avatarImage}
+                />
+              ) : (
+                <Ionicons name="paw" size={60} color={tintColor} />
+              )}
+              <View style={styles.cameraButton}>
+                <Text style={styles.cameraIcon}>📷</Text>
+              </View>
+            </Pressable>
+          </View>
 
-        <Text style={styles.label}>Name *</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="E.g., Fido"
-          placeholderTextColor={placeholderColor}
-          value={nombre}
-          onChangeText={setNombre}
-        />
-
-        <Text style={styles.label}>Species *</Text>
-        <View style={styles.pickerContainer}>
-          <Picker
-            selectedValue={especie}
-            onValueChange={(itemValue) => setEspecie(itemValue as Especie)}
-            style={styles.picker}
-            dropdownIconColor={pickerColor}>
-            <Picker.Item label="Cat" value="Gato" />
-            <Picker.Item label="Dog" value="Perro" />
-          </Picker>
-        </View>
-
-        <Text style={styles.label}>Notes</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Optional..."
-          placeholderTextColor={placeholderColor}
-          value={notas}
-          onChangeText={setNotas}
-          multiline
-        />
-
-        <Text style={styles.label}>Chip Number</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Optional..."
-          placeholderTextColor={placeholderColor}
-          value={numeroChip}
-          onChangeText={setNumeroChip}
-        />
-
-        <Text style={styles.label}>Gender</Text>
-        <View style={styles.pickerContainer}>
-          <Picker
-            selectedValue={genero}
-            onValueChange={(itemValue) => setGenero(itemValue as Genero)}
-            style={styles.picker}
-            dropdownIconColor={pickerColor}>
-            <Picker.Item label="Select gender (optional)" value={undefined} />
-            <Picker.Item label="Male" value="Macho" />
-            <Picker.Item label="Female" value="Hembra" />
-          </Picker>
-        </View>
-
-        <Text style={styles.label}>Date of Birth</Text>
-        <Pressable style={styles.input} onPress={() => setShowDatePicker(true)}>
-          <Text style={styles.dateText}>
-            {fechaTexto || 'Select date...'}
-          </Text>
-        </Pressable>
-        {showDatePicker && (
-          <DateTimePicker
-            value={fecha}
-            mode="date"
-            display="default"
-            onChange={onDateChange}
+          <Text style={styles.label}>Name *</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="E.g., Fido"
+            placeholderTextColor={placeholderColor}
+            value={nombre}
+            onChangeText={setNombre}
           />
-        )}
-        <Pressable style={styles.button} onPress={handleAddPet}>
-          <Text style={styles.buttonText}>Save Pet</Text>
-        </Pressable>
-      </ScrollView>
+
+          <Text style={styles.label}>Species *</Text>
+          <View style={styles.pickerContainer}>
+            <Picker
+              selectedValue={especie}
+              onValueChange={(itemValue) => setEspecie(itemValue as Especie)}
+              style={styles.picker}
+              dropdownIconColor={pickerColor}>
+              <Picker.Item label="Cat" value="Gato" />
+              <Picker.Item label="Dog" value="Perro" />
+            </Picker>
+          </View>
+
+          <Text style={styles.label}>Notes</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Optional..."
+            placeholderTextColor={placeholderColor}
+            value={notas}
+            onChangeText={setNotas}
+            multiline
+          />
+
+          <Text style={styles.label}>Chip Number</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Optional..."
+            placeholderTextColor={placeholderColor}
+            value={numeroChip}
+            onChangeText={setNumeroChip}
+          />
+
+          <Text style={styles.label}>Gender</Text>
+          <View style={styles.pickerContainer}>
+            <Picker
+              selectedValue={genero}
+              onValueChange={(itemValue) => setGenero(itemValue as Genero)}
+              style={styles.picker}
+              dropdownIconColor={pickerColor}>
+              <Picker.Item label="Select gender (optional)" value={undefined} />
+              <Picker.Item label="Male" value="Macho" />
+              <Picker.Item label="Female" value="Hembra" />
+            </Picker>
+          </View>
+
+          <Text style={styles.label}>Date of Birth</Text>
+          <Pressable
+            style={styles.input}
+            onPress={() => setShowDatePicker(true)}>
+            <Text style={styles.dateText}>
+              {fechaTexto || 'Select date...'}
+            </Text>
+          </Pressable>
+          {showDatePicker && (
+            <DateTimePicker
+              value={fecha}
+              mode="date"
+              display="default"
+              onChange={onDateChange}
+            />
+          )}
+          <Pressable style={styles.button} onPress={handleAddPet}>
+            <Text style={styles.buttonText}>Save Pet</Text>
+          </Pressable>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

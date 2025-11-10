@@ -242,13 +242,19 @@ const getStyles = (theme: 'light' | 'dark') =>
       alignItems: 'center',
       overflow: 'hidden',
       borderWidth: 3,
+      // --- CAMBIO: Sombra añadida ---
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.15,
+      shadowRadius: 5,
+      elevation: 5,
     },
     avatarImage: {
       width: '100%',
       height: '100%',
     },
     title: {
-      fontSize: 28,
+      fontSize: 32, // --- CAMBIO: Tamaño aumentado
       fontWeight: 'bold',
       marginBottom: 20,
       textAlign: 'center',
@@ -261,6 +267,12 @@ const getStyles = (theme: 'light' | 'dark') =>
       marginBottom: 30,
       borderWidth: 1,
       borderColor: Colors[theme].border,
+      // --- CAMBIO: Sombra añadida ---
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
     },
     detailText: {
       fontSize: 18,
@@ -273,6 +285,12 @@ const getStyles = (theme: 'light' | 'dark') =>
       width: '100%',
       alignItems: 'center',
       marginBottom: 15,
+      // --- CAMBIO: Sombra añadida ---
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      elevation: 4,
     },
     buttonContent: {
       flexDirection: 'row',
@@ -292,6 +310,12 @@ const getStyles = (theme: 'light' | 'dark') =>
       width: '100%',
       alignItems: 'center',
       marginBottom: 50,
+      // --- CAMBIO: Sombra añadida ---
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      elevation: 4,
     },
     modalContainer: {
       flex: 1,

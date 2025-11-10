@@ -12,7 +12,9 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
+  KeyboardAvoidingView, // --- CAMBIO: Importado
   LogBox,
+  Platform, // --- CAMBIO: Importado
   Pressable,
   ScrollView,
   StyleSheet,
@@ -29,7 +31,7 @@ type Especie = 'Cat' | 'Dog'; // Traducido
 type Genero = 'Male' | 'Female'; // Traducido
 
 export type MascotasStackParamList = {
-// ... (tipo sin cambios)
+  // ... (tipo sin cambios)
   index: undefined;
   '[id]': { id: string };
   addPet: undefined;
@@ -41,7 +43,7 @@ export default function EditPetScreen() {
   const navigation = useNavigation<NavigationProp<MascotasStackParamList>>();
 
   const [loading, setLoading] = useState(true);
-// ... (otros estados sin cambios)
+  // ... (otros estados sin cambios)
   const [nombre, setNombre] = useState('');
   const [especie, setEspecie] = useState<Especie>('Cat'); // Traducido
   const [genero, setGenero] = useState<Genero | undefined>(undefined);
@@ -61,7 +63,7 @@ export default function EditPetScreen() {
   const tintColor = Colors[colorScheme].tint;
 
   useEffect(() => {
-// ... (lógica de useEffect sin cambios, alertas ya en inglés)
+    // ... (lógica de useEffect sin cambios, alertas ya en inglés)
     ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!id) return;
@@ -93,7 +95,7 @@ export default function EditPetScreen() {
   }, [id]);
 
   const pickImage = async () => {
-// ... (lógica sin cambios)
+    // ... (lógica sin cambios)
     let result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
@@ -108,7 +110,7 @@ export default function EditPetScreen() {
   };
 
   const onDateChange = (event: any, selectedDate?: Date) => {
-// ... (lógica sin cambios)
+    // ... (lógica sin cambios)
     setShowDatePicker(false);
     if (selectedDate) {
       setFecha(selectedDate);
@@ -118,7 +120,7 @@ export default function EditPetScreen() {
   };
 
   async function handleUpdatePet() {
-// ... (lógica sin cambios, alertas ya en inglés)
+    // ... (lógica sin cambios, alertas ya en inglés)
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -177,7 +179,7 @@ export default function EditPetScreen() {
   }
 
   async function handleDeletePet() {
-// ... (lógica sin cambios, alertas ya en inglés)
+    // ... (lógica sin cambios, alertas ya en inglés)
     Alert.alert(
       'Confirm Deletion',
       'Are you sure you want to delete this pet? This action is irreversible.',
@@ -215,94 +217,101 @@ export default function EditPetScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView style={styles.container}>
-        <Text style={styles.title}>Edit {nombre}</Text>
-        <View style={styles.avatarContainer}>
-          <Pressable style={styles.avatar} onPress={pickImage}>
-            {localImage ? (
-              <Image
-                source={{ uri: localImage.uri }}
-                style={styles.avatarImage}
-              />
-            ) : petPhotoUrl ? (
-              <Image
-                source={{ uri: petPhotoUrl }}
-                style={styles.avatarImage}
-              />
-            ) : (
-              <Ionicons name="paw" size={60} color={tintColor} />
-            )}
-            <View style={styles.cameraButton}>
-              <Text style={styles.cameraIcon}>📷</Text>
-            </View>
-          </Pressable>
-        </View>
-        <Text style={styles.label}>Name *</Text>
-        <TextInput
-          style={styles.input}
-          value={nombre}
-          onChangeText={setNombre}
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>Species *</Text>
-        <View style={styles.pickerContainer}>
-          <Picker
-            selectedValue={especie}
-            onValueChange={(itemValue) => setEspecie(itemValue as Especie)}
-            style={styles.picker}
-            dropdownIconColor={pickerColor}>
-            <Picker.Item label="Cat" value="Cat" />
-            <Picker.Item label="Dog" value="Dog" />
-          </Picker>
-        </View>
-        <Text style={styles.label}>Notes</Text>
-        <TextInput
-          style={styles.input}
-          value={notas}
-          onChangeText={setNotas}
-          multiline
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>Chip Number</Text>
-        <TextInput
-          style={styles.input}
-          value={numeroChip}
-          onChangeText={setNumeroChip}
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>Gender</Text>
-        <View style={styles.pickerContainer}>
-          <Picker
-            selectedValue={genero}
-            onValueChange={(itemValue) => setGenero(itemValue as Genero)}
-            style={styles.picker}
-            dropdownIconColor={pickerColor}>
-            <Picker.Item label="Select gender (optional)" value={undefined} />
-            <Picker.Item label="Male" value="Male" />
-            <Picker.Item label="Female" value="Female" />
-          </Picker>
-        </View>
-        <Text style={styles.label}>Date of Birth</Text>
-        <Pressable style={styles.input} onPress={() => setShowDatePicker(true)}>
-          <Text style={styles.dateText}>
-            {fechaTexto || 'Select date...'}
-          </Text>
-        </Pressable>
-        {showDatePicker && (
-          <DateTimePicker
-            value={fecha}
-            mode="date"
-            display="default"
-            onChange={onDateChange}
+      {/* --- CAMBIO: Envolvemos el ScrollView --- */}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScrollView style={styles.container}>
+          <Text style={styles.title}>Edit {nombre}</Text>
+          <View style={styles.avatarContainer}>
+            <Pressable style={styles.avatar} onPress={pickImage}>
+              {localImage ? (
+                <Image
+                  source={{ uri: localImage.uri }}
+                  style={styles.avatarImage}
+                />
+              ) : petPhotoUrl ? (
+                <Image
+                  source={{ uri: petPhotoUrl }}
+                  style={styles.avatarImage}
+                />
+              ) : (
+                <Ionicons name="paw" size={60} color={tintColor} />
+              )}
+              <View style={styles.cameraButton}>
+                <Text style={styles.cameraIcon}>📷</Text>
+              </View>
+            </Pressable>
+          </View>
+          <Text style={styles.label}>Name *</Text>
+          <TextInput
+            style={styles.input}
+            value={nombre}
+            onChangeText={setNombre}
+            placeholderTextColor={placeholderColor}
           />
-        )}
-        <Pressable style={styles.button} onPress={handleUpdatePet}>
-          <Text style={styles.buttonText}>Update Pet</Text>
-        </Pressable>
-        <Pressable style={styles.deleteButton} onPress={handleDeletePet}>
-          <Text style={styles.buttonText}>Delete Pet</Text>
-        </Pressable>
-      </ScrollView>
+          <Text style={styles.label}>Species *</Text>
+          <View style={styles.pickerContainer}>
+            <Picker
+              selectedValue={especie}
+              onValueChange={(itemValue) => setEspecie(itemValue as Especie)}
+              style={styles.picker}
+              dropdownIconColor={pickerColor}>
+              <Picker.Item label="Cat" value="Cat" />
+              <Picker.Item label="Dog" value="Dog" />
+            </Picker>
+          </View>
+          <Text style={styles.label}>Notes</Text>
+          <TextInput
+            style={styles.input}
+            value={notas}
+            onChangeText={setNotas}
+            multiline
+            placeholderTextColor={placeholderColor}
+          />
+          <Text style={styles.label}>Chip Number</Text>
+          <TextInput
+            style={styles.input}
+            value={numeroChip}
+            onChangeText={setNumeroChip}
+            placeholderTextColor={placeholderColor}
+          />
+          <Text style={styles.label}>Gender</Text>
+          <View style={styles.pickerContainer}>
+            <Picker
+              selectedValue={genero}
+              onValueChange={(itemValue) => setGenero(itemValue as Genero)}
+              style={styles.picker}
+              dropdownIconColor={pickerColor}>
+              <Picker.Item label="Select gender (optional)" value={undefined} />
+              <Picker.Item label="Male" value="Male" />
+              <Picker.Item label="Female" value="Female" />
+            </Picker>
+          </View>
+          <Text style={styles.label}>Date of Birth</Text>
+          <Pressable
+            style={styles.input}
+            onPress={() => setShowDatePicker(true)}>
+            <Text style={styles.dateText}>
+              {fechaTexto || 'Select date...'}
+            </Text>
+          </Pressable>
+          {showDatePicker && (
+            <DateTimePicker
+              value={fecha}
+              mode="date"
+              display="default"
+              onChange={onDateChange}
+            />
+          )}
+          <Pressable style={styles.button} onPress={handleUpdatePet}>
+            <Text style={styles.buttonText}>Update Pet</Text>
+          </Pressable>
+          <Pressable style={styles.deleteButton} onPress={handleDeletePet}>
+            <Text style={styles.buttonText}>Delete Pet</Text>
+          </Pressable>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

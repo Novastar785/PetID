@@ -7,6 +7,8 @@ import React, { useState } from 'react';
 import {
   Alert,
   Image,
+  KeyboardAvoidingView, // --- CAMBIO: Importado
+  Platform, // --- CAMBIO: Importado
   Pressable,
   StyleSheet,
   TextInput,
@@ -45,9 +47,12 @@ export default function LoginScreen() {
   return (
     // Usamos SafeAreaView para evitar el notch y View (Themed)
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        {/* (Imágenes de fondo - las mantenemos como están) */}
-        <Image
+      {/* --- CAMBIO: Envolvemos el View en un KeyboardAvoidingView --- */}
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        {/* --- CAMBIO: Imágenes de fondo eliminadas para un look más limpio --- */}
+        {/* <Image
           source={require('../../assets/images/login-bg-top.png')}
           style={styles.bgTopImage}
         />
@@ -55,10 +60,11 @@ export default function LoginScreen() {
           source={require('../../assets/images/login-bg-bottom.png')}
           style={styles.bgBottomImage}
         />
+        */}
 
         <Image
           source={require('../../assets/images/login-placeholder.png')}
-          style={styles.logo}
+          style={styles.heroImage} // --- CAMBIO: renombrado de 'logo' a 'heroImage'
         />
         <Text style={styles.title}>Login</Text>
         <Text style={styles.subtitle}>
@@ -111,7 +117,7 @@ export default function LoginScreen() {
             Don't have an account? Register
           </Text>
         </Pressable>
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -131,6 +137,8 @@ const getStyles = (theme: 'light' | 'dark') =>
       backgroundColor: Colors[theme].background, // Dinámico
       overflow: 'hidden',
     },
+    // --- CAMBIO: Estilos de 'bg' eliminados ---
+    /*
     bgTopImage: {
       position: 'absolute',
       top: 0,
@@ -149,11 +157,13 @@ const getStyles = (theme: 'light' | 'dark') =>
       resizeMode: 'contain',
       opacity: theme === 'dark' ? 0.3 : 1, // Menos visible en modo oscuro
     },
-    logo: {
-      width: 250,
-      height: 200,
+    */
+    heroImage: {
+      // --- CAMBIO: renombrado de 'logo' a 'heroImage'
+      width: 300, // --- CAMBIO: Tamaño ajustado
+      height: 250, // --- CAMBIO: Tamaño ajustado
       resizeMode: 'contain',
-      marginBottom: 20,
+      marginBottom: 30, // --- CAMBIO: Más espacio
     },
     title: {
       fontSize: 32,
@@ -165,7 +175,7 @@ const getStyles = (theme: 'light' | 'dark') =>
       fontSize: 16,
       color: Colors[theme].icon, // Dinámico
       textAlign: 'center',
-      marginBottom: 30,
+      marginBottom: 40, // --- CAMBIO: Más espacio
     },
     link: {
       color: Colors[theme].tint, // Dinámico
@@ -197,6 +207,12 @@ const getStyles = (theme: 'light' | 'dark') =>
       alignItems: 'center',
       borderRadius: 12,
       marginTop: 10,
+      // --- CAMBIO: Sombra añadida ---
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      elevation: 4,
     },
     buttonText: {
       color: 'white',

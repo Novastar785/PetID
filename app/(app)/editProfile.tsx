@@ -8,7 +8,9 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
+  KeyboardAvoidingView, // --- CAMBIO: Importado
   LogBox,
+  Platform, // --- CAMBIO: Importado
   Pressable,
   ScrollView,
   StyleSheet,
@@ -186,8 +188,7 @@ export default function EditProfileScreen() {
     return (
       <SafeAreaView
         style={{ flex: 1, backgroundColor: tintColor }}
-        edges={['bottom']}
-      >
+        edges={['bottom']}>
         <View style={styles.container}>
           <Text style={styles.title}>Loading Profile...</Text>
         </View>
@@ -198,113 +199,117 @@ export default function EditProfileScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tintColor }}
-      edges={['bottom']}
-    >
-      <ScrollView style={styles.container}>
-        <View style={styles.avatarContainer}>
-          <Pressable style={styles.avatar} onPress={pickImage}>
-            {localImage ? (
-              <Image
-                source={{ uri: localImage.uri }}
-                style={styles.avatarImage}
-              />
-            ) : avatarUrl ? (
-              <Image
-                source={{ uri: avatarUrl }}
-                style={styles.avatarImage}
-              />
-            ) : (
-              <Text style={styles.avatarLetter}>
-                {(name || 'L').charAt(0).toUpperCase()}
-              </Text>
-            )}
+      edges={['bottom']}>
+      {/* --- CAMBIO: Envolvemos el ScrollView --- */}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScrollView style={styles.container}>
+          <View style={styles.avatarContainer}>
+            <Pressable style={styles.avatar} onPress={pickImage}>
+              {localImage ? (
+                <Image
+                  source={{ uri: localImage.uri }}
+                  style={styles.avatarImage}
+                />
+              ) : avatarUrl ? (
+                <Image
+                  source={{ uri: avatarUrl }}
+                  style={styles.avatarImage}
+                />
+              ) : (
+                <Text style={styles.avatarLetter}>
+                  {(name || 'L').charAt(0).toUpperCase()}
+                </Text>
+              )}
 
-            <View style={styles.cameraButton}>
-              <Text style={styles.cameraIcon}>📷</Text>
-            </View>
+              <View style={styles.cameraButton}>
+                <Text style={styles.cameraIcon}>📷</Text>
+              </View>
+            </Pressable>
+          </View>
+
+          {/* --- Formulario --- */}
+          <Text style={styles.label}>Name</Text>
+          <TextInput
+            style={styles.input}
+            value={name}
+            onChangeText={setName}
+            placeholderTextColor={placeholderColor}
+          />
+          <Text style={styles.label}>Last Name</Text>
+          <TextInput
+            style={styles.input}
+            value={lastName}
+            onChangeText={setLastName}
+            placeholderTextColor={placeholderColor}
+          />
+          <Text style={styles.label}>Phone Number</Text>
+          <TextInput
+            style={styles.input}
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            placeholderTextColor={placeholderColor}
+          />
+          <Text style={styles.label}>Contact Email</Text>
+          <TextInput
+            style={styles.input}
+            value={contactEmail}
+            onChangeText={setContactEmail}
+            keyboardType="email-address"
+            placeholderTextColor={placeholderColor}
+          />
+          <Text style={styles.label}>Street Address</Text>
+          <TextInput
+            style={styles.input}
+            value={address}
+            onChangeText={setAddress}
+            placeholderTextColor={placeholderColor}
+          />
+          <Text style={styles.label}>City</Text>
+          <TextInput
+            style={styles.input}
+            value={city}
+            onChangeText={setCity}
+            placeholderTextColor={placeholderColor}
+          />
+          <Text style={styles.label}>State</Text>
+          <TextInput
+            style={styles.input}
+            value={state}
+            onChangeText={setState}
+            placeholderTextColor={placeholderColor}
+          />
+          <Text style={styles.label}>Zip Code</Text>
+          <TextInput
+            style={styles.input}
+            value={zip}
+            onChangeText={setZip}
+            keyboardType="numeric"
+            placeholderTextColor={placeholderColor}
+          />
+          <Text style={styles.label}>Emergency Contact Name</Text>
+          <TextInput
+            style={styles.input}
+            value={emergencyName}
+            onChangeText={setEmergencyName}
+            placeholderTextColor={placeholderColor}
+          />
+          <Text style={styles.label}>Emergency Contact Phone</Text>
+          <TextInput
+            style={styles.input}
+            value={emergencyPhone}
+            onChangeText={setEmergencyPhone}
+            keyboardType="phone-pad"
+            placeholderTextColor={placeholderColor}
+          />
+
+          <Pressable style={styles.button} onPress={handleUpdateProfile}>
+            <Text style={styles.buttonText}>Save Changes</Text>
           </Pressable>
-        </View>
-
-        {/* --- Formulario --- */}
-        <Text style={styles.label}>Name</Text>
-        <TextInput
-          style={styles.input}
-          value={name}
-          onChangeText={setName}
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>Last Name</Text>
-        <TextInput
-          style={styles.input}
-          value={lastName}
-          onChangeText={setLastName}
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>Phone Number</Text>
-        <TextInput
-          style={styles.input}
-          value={phone}
-          onChangeText={setPhone}
-          keyboardType="phone-pad"
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>Contact Email</Text>
-        <TextInput
-          style={styles.input}
-          value={contactEmail}
-          onChangeText={setContactEmail}
-          keyboardType="email-address"
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>Street Address</Text>
-        <TextInput
-          style={styles.input}
-          value={address}
-          onChangeText={setAddress}
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>City</Text>
-        <TextInput
-          style={styles.input}
-          value={city}
-          onChangeText={setCity}
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>State</Text>
-        <TextInput
-          style={styles.input}
-          value={state}
-          onChangeText={setState}
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>Zip Code</Text>
-        <TextInput
-          style={styles.input}
-          value={zip}
-          onChangeText={setZip}
-          keyboardType="numeric"
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>Emergency Contact Name</Text>
-        <TextInput
-          style={styles.input}
-          value={emergencyName}
-          onChangeText={setEmergencyName}
-          placeholderTextColor={placeholderColor}
-        />
-        <Text style={styles.label}>Emergency Contact Phone</Text>
-        <TextInput
-          style={styles.input}
-          value={emergencyPhone}
-          onChangeText={setEmergencyPhone}
-          keyboardType="phone-pad"
-          placeholderTextColor={placeholderColor}
-        />
-
-        <Pressable style={styles.button} onPress={handleUpdateProfile}>
-          <Text style={styles.buttonText}>Save Changes</Text>
-        </Pressable>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

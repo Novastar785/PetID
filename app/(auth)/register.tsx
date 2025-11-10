@@ -7,6 +7,8 @@ import React, { useState } from 'react';
 import {
   Alert,
   Image,
+  KeyboardAvoidingView, // --- CAMBIO: Importado
+  Platform, // --- CAMBIO: Importado
   Pressable,
   StyleSheet,
   TextInput,
@@ -54,7 +56,12 @@ export default function RegisterScreen() {
   return (
     // Usamos SafeAreaView para evitar el notch y View (Themed)
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+      {/* --- CAMBIO: Envolvemos el View en un KeyboardAvoidingView --- */}
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        {/* --- CAMBIO: Imágenes de fondo eliminadas --- */}
+        {/*
         <Image
           source={require('../../assets/images/login-bg-top.png')}
           style={styles.bgTopImage}
@@ -63,9 +70,10 @@ export default function RegisterScreen() {
           source={require('../../assets/images/login-bg-bottom.png')}
           style={styles.bgBottomImage}
         />
+        */}
         <Image
           source={require('../../assets/images/login-placeholder.png')}
-          style={styles.logo}
+          style={styles.heroImage} // --- CAMBIO: renombrado
         />
         <Text style={styles.title}>Create Account</Text>
 
@@ -129,7 +137,7 @@ export default function RegisterScreen() {
             Already have an account? Login
           </Text>
         </Pressable>
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -149,6 +157,8 @@ const getStyles = (theme: 'light' | 'dark') =>
       backgroundColor: Colors[theme].background, // Dinámico
       overflow: 'hidden',
     },
+    // --- CAMBIO: Estilos de 'bg' eliminados ---
+    /*
     bgTopImage: {
       position: 'absolute',
       top: 0,
@@ -167,11 +177,13 @@ const getStyles = (theme: 'light' | 'dark') =>
       resizeMode: 'contain',
       opacity: theme === 'dark' ? 0.3 : 1, // Menos visible en modo oscuro
     },
-    logo: {
-      width: 250,
-      height: 200,
+    */
+    heroImage: {
+      // --- CAMBIO: renombrado de 'logo'
+      width: 300, // --- CAMBIO: Tamaño ajustado
+      height: 250, // --- CAMBIO: Tamaño ajustado
       resizeMode: 'contain',
-      marginBottom: 20,
+      marginBottom: 30, // --- CAMBIO: Más espacio
     },
     title: {
       fontSize: 32,
@@ -206,6 +218,12 @@ const getStyles = (theme: 'light' | 'dark') =>
       alignItems: 'center',
       borderRadius: 12,
       marginTop: 10,
+      // --- CAMBIO: Sombra añadida ---
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      elevation: 4,
     },
     buttonText: {
       color: 'white',

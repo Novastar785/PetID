@@ -15,7 +15,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 type Reminder = {
-// ... (tipo sin cambios)
   id: string;
   title: string;
   status: 'pending' | 'completed' | 'cancelled';
@@ -39,7 +38,6 @@ export default function RemindersIndexScreen() {
   const iconColor = Colors[colorScheme].icon;
 
   async function fetchReminders() {
-// ... (lógica de fetch sin cambios)
     setLoading(true);
 
     const {
@@ -51,6 +49,7 @@ export default function RemindersIndexScreen() {
       return;
     }
 
+    // --- CAMBIO: Ya no filtramos por status: 'pending' ---
     const { data, error } = (await supabase
       .from('reminders')
       .select('id, title, status, type, start_datetime, pets (id, nombre)')
@@ -70,7 +69,7 @@ export default function RemindersIndexScreen() {
     // Agrupar reminders por mascota
     const grouped: Record<string, Reminder[]> = {};
     (data || []).forEach((r) => {
-      const petName = r.pets?.nombre || 'Unknown Pet';
+      const petName = r.pets?.nombre || 'General Reminder'; // --- CAMBIO: fallback
       if (!grouped[petName]) grouped[petName] = [];
       grouped[petName].push(r);
     });
@@ -79,6 +78,11 @@ export default function RemindersIndexScreen() {
       title: petName,
       data: grouped[petName],
     }));
+
+    // --- CAMBIO: Expandir todas las secciones por defecto ---
+    const initialExpanded: Record<string, boolean> = {};
+    sectionData.forEach((s) => (initialExpanded[s.title] = true));
+    setExpandedSections(initialExpanded);
 
     setSections(sectionData);
     setLoading(false);
@@ -91,7 +95,6 @@ export default function RemindersIndexScreen() {
   );
 
   const toggleSection = (title: string) => {
-// ... (lógica sin cambios)
     setExpandedSections((prev) => ({
       ...prev,
       [title]: !prev[title],
@@ -100,7 +103,6 @@ export default function RemindersIndexScreen() {
 
   const renderReminder = ({ item }: { item: Reminder }) => {
     const date = new Date(item.start_datetime);
-// ... (lógica de formato de fecha sin cambios)
     const formattedDate = date.toLocaleString([], {
       month: 'short',
       day: 'numeric',
@@ -108,26 +110,33 @@ export default function RemindersIndexScreen() {
       minute: '2-digit',
     });
 
-    // Los colores de estado son semánticos, los dejamos fijos
+    // --- CAMBIO: Colores de estado semánticos correctos ---
     const statusColor =
       item.status === 'completed'
-        ? '#34C759'
+        ? '#34C759' // Verde
         : item.status === 'cancelled'
-        ? '#FF3B30'
-        : '#FFD60A';
+        ? '#FF3B30' // Rojo
+        : '#FFD60A'; // Amarillo/Naranja para Pending
+
+    // --- CAMBIO: Eliminada la lógica de 'statusTextColor' ---
+    // const statusTextColor =
+    //   item.status === 'pending' ? 'white' : 'black';
 
     return (
       <Pressable
         style={styles.card}
-        onPress={() => router.push(`/reminders/${item.id}`)}>
+        onPress={() => router.push(`/(app)/(tabs)/reminders/${item.id}`)}>
         <View style={styles.cardHeader}>
           <Text style={styles.cardTitle}>{item.title}</Text>
           <View style={[styles.statusBadge, { backgroundColor: statusColor }]}>
-            <Text style={styles.statusText}>{item.status.toUpperCase()}</Text>
+            {/* --- CAMBIO: 'style' simplificado para usar el color de 'statusText' --- */}
+            <Text style={styles.statusText}>
+              {item.status.toUpperCase()}
+            </Text>
           </View>
         </View>
         <Text style={styles.cardSub}>
-          {item.type === 'recurring' ? '🔁 Recurring' : '📅 Event'} •{' '}
+          {item.type === 'recurring' ? '🔁 Recurring' : '📅 One-Time'} •{' '}
           {formattedDate}
         </Text>
       </Pressable>
@@ -164,7 +173,8 @@ export default function RemindersIndexScreen() {
                   onPress={() => toggleSection(title)}
                   style={styles.sectionHeaderRow}>
                   <Text style={styles.sectionHeader}>
-                    {isExpanded ? '▼' : '▶'} 🐾 {title}
+                    {isExpanded ? '▼' : '▶'}{' '}
+                    {title === 'General Reminder' ? '🗓️' : '🐾'} {title}
                   </Text>
                   <Text style={styles.sectionCount}>{data.length}</Text>
                 </Pressable>
@@ -177,7 +187,7 @@ export default function RemindersIndexScreen() {
         {/* FAB usa el tintColor */}
         <Pressable
           style={styles.fab}
-          onPress={() => router.push('/reminders/create')}>
+          onPress={() => router.push('/(app)/(tabs)/reminders/create')}>
           {/* Usamos Ionicons para el FAB */}
           <Ionicons name="add" size={30} color="white" />
         </Pressable>
@@ -205,7 +215,7 @@ const getStyles = (theme: 'light' | 'dark') =>
       backgroundColor: Colors[theme].background,
     },
     mainTitle: {
-      fontSize: 26,
+      fontSize: 32,
       fontWeight: 'bold',
       color: Colors[theme].text,
       marginBottom: 15,
@@ -216,10 +226,10 @@ const getStyles = (theme: 'light' | 'dark') =>
       justifyContent: 'space-between',
       alignItems: 'center',
       marginTop: 20,
-      marginBottom: 8,
+      marginBottom: 10,
     },
     sectionHeader: {
-      fontSize: 18,
+      fontSize: 20,
       fontWeight: '600',
       color: Colors[theme].tint,
     },
@@ -244,6 +254,12 @@ const getStyles = (theme: 'light' | 'dark') =>
       marginBottom: 10,
       borderWidth: 1,
       borderColor: Colors[theme].border,
+      // --- CAMBIO: Sombra añadida ---
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
     },
     cardHeader: {
       flexDirection: 'row',
@@ -251,7 +267,7 @@ const getStyles = (theme: 'light' | 'dark') =>
       alignItems: 'center',
     },
     cardTitle: {
-      fontSize: 17,
+      fontSize: 18,
       fontWeight: 'bold',
       color: Colors[theme].text,
     },
@@ -266,7 +282,7 @@ const getStyles = (theme: 'light' | 'dark') =>
       borderRadius: 6,
     },
     statusText: {
-      color: '#000', // Texto negro se ve bien en verde/amarillo/rojo
+      color: '#000', // --- CAMBIO: Color de texto fijado a negro para legibilidad
       fontWeight: 'bold',
       fontSize: 12,
     },
