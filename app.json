@@ -4,33 +4,50 @@
     "slug": "PetID",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "assets/images/icon.png",
     "scheme": "petid",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/splash-icon.png",
+      "image": "assets/images/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.adsegom.petid",
+      "infoPlist": {
+        "CFBundleLocalizations": [
+          "en",
+          "es",
+          "fr",
+          "pt",
+          "de"
+        ],
+        "NSCameraUsageDescription": "PetID needs access to your camera to scan QR codes and take photos of your pets.",
+        "NSPhotoLibraryUsageDescription": "PetID needs access to your photos to let you set profile pictures for your pets.",
+        "NSPhotoLibraryAddUsageDescription": "PetID needs permission to save generated reports and lost pet posters to your device."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
+      "package": "com.adsegom.petid",
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "assets/images/favicon.png"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "@react-native-community/datetimepicker",
+      "expo-web-browser",
+      "expo-camera"
     ],
     "experiments": {
       "typedRoutes": true

@@ -1,44 +1,55 @@
-import { Text, View } from '@/components/Themed';
 import Colors from '@/constants/Colors';
-import { supabase } from '@/lib/supabase';
+import { database, Pet } from '@/lib/database';
 import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Link, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
+  Dimensions,
   FlatList,
   Image,
   Pressable,
+  RefreshControl,
   StyleSheet,
-  useColorScheme,
+  Text,
+  View
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type Pet = {
-  id: string;
-  nombre: string;
-  especie: 'Gato' | 'Perro';
-  foto_url: string | null;
-};
+const { width } = Dimensions.get('window');
 
 export default function MascotasScreen() {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [pets, setPets] = useState<Pet[]>([]);
-  const colorScheme = useColorScheme() ?? 'light';
+  const [refreshing, setRefreshing] = useState(false);
+  const colorScheme = 'light';
   const styles = getStyles(colorScheme);
+  const tintColor = Colors.light.tint;
+
+  const fetchPets = async (sync = false) => {
+    if (sync) setRefreshing(true);
+    try {
+      const data = await database.getPets(sync);
+      setPets(data);
+    } catch (error) {
+      Alert.alert(t('common.error'), t('common.error_load'));
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const getSpeciesLabel = (especie: string) => {
+    if (especie === 'Cat') return t('pets.create.cat');
+    if (especie === 'Dog') return t('pets.create.dog');
+    return especie;
+  };
 
   useFocusEffect(
     useCallback(() => {
-      async function fetchPets() {
-        const { data, error } = await supabase
-          .from('pets')
-          .select('id, nombre, especie, foto_url');
-
-        if (error) {
-          Alert.alert('Error', 'Could not load pets.');
-        } else {
-          setPets(data);
-        }
-      }
       fetchPets();
     }, [])
   );
@@ -46,128 +57,150 @@ export default function MascotasScreen() {
   const renderPetCard = ({ item }: { item: Pet }) => (
     <Link href={`/(app)/(tabs)/pets/${item.id}`} asChild>
       <Pressable style={styles.petCard}>
-        <View style={styles.petAvatar}>
+        <View style={styles.petAvatarWrapper}>
+          <LinearGradient
+            colors={['#F0FDF4', '#DCFCE7']}
+            style={styles.avatarBg}
+          />
           {item.foto_url ? (
             <Image source={{ uri: item.foto_url }} style={styles.petImage} />
           ) : (
             <Ionicons
               name="paw"
-              size={40}
-              color={Colors[colorScheme].tint}
+              size={32}
+              color={tintColor}
             />
           )}
         </View>
         <View style={styles.petInfo}>
           <Text style={styles.petName}>{item.nombre}</Text>
-          <Text style={styles.petSpecies}>{item.especie}</Text>
+          <View style={styles.speciesTag}>
+            <Text style={styles.petSpecies}>{getSpeciesLabel(item.especie)}</Text>
+          </View>
         </View>
         <Ionicons
           name="chevron-forward"
-          size={24}
-          color={Colors[colorScheme].icon}
+          size={20}
+          color="#CCC"
         />
       </Pressable>
     </Link>
   );
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <FlatList
-          data={pets}
-          keyExtractor={(item) => item.id}
-          renderItem={renderPetCard}
-          contentContainerStyle={{ paddingHorizontal: 20, flexGrow: 1 }} // Añadido flexGrow
-          ListEmptyComponent={() => (
-            // --- ¡ESTADO VACÍO MEJORADO! ---
-            <View style={styles.emptyContainer}>
-              <Ionicons
-                name="paw-outline"
-                size={60}
-                style={styles.emptyIcon}
-              />
-              <Text style={styles.emptyTitle}>No Pets Added</Text>
-              <Text style={styles.emptyText}>
-                Tap the '+' button above to add your first pet.
-              </Text>
-            </View>
-            // --- FIN DEL ESTADO VACÍO ---
-          )}
-          ListHeaderComponent={() => (
-            <View style={styles.headerContainer}>
-              <Text style={styles.title}>My Pets</Text>
-              <Link href="/(app)/(tabs)/pets/addPet" asChild>
-                <Pressable style={styles.addButton}>
-                  <Ionicons name="add" size={24} color="white" />
-                </Pressable>
-              </Link>
-            </View>
-          )}
+    <View style={styles.mainContainer}>
+      {/* Premium Header */}
+      <View style={[styles.header, { height: 120 + insets.top }]}>
+        <LinearGradient
+          colors={[tintColor, '#2E8B57']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.headerBg}
         />
+        <View style={[styles.headerContent, { paddingTop: insets.top + 20 }]}>
+          <Text style={styles.headerTitle}>{t('pets.title')}</Text>
+          <Link href="/(app)/(tabs)/pets/addPet" asChild>
+            <Pressable style={styles.headerAddButton}>
+              <BlurView intensity={30} tint="light" style={styles.addIconBlur}>
+                <Ionicons name="add" size={28} color="white" />
+              </BlurView>
+            </Pressable>
+          </Link>
+        </View>
       </View>
-    </SafeAreaView>
+
+      <FlatList
+        data={pets}
+        keyExtractor={(item) => item.id}
+        renderItem={renderPetCard}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => fetchPets(true)}
+            tintColor={tintColor}
+          />
+        }
+        ListEmptyComponent={() => (
+          <View style={styles.emptyContainer}>
+            <View style={styles.emptyIconCircle}>
+              <Ionicons name="paw-outline" size={80} color="#E0E0E0" />
+            </View>
+            <Text style={styles.emptyTitle}>{t('pets.empty_title')}</Text>
+            <Text style={styles.emptyText}>
+              {t('pets.empty_desc')}
+            </Text>
+          </View>
+        )}
+      />
+    </View>
   );
 }
 
-// Estilos dinámicos
 const getStyles = (theme: 'light' | 'dark') =>
   StyleSheet.create({
-    safeArea: {
+    mainContainer: {
       flex: 1,
-      backgroundColor: Colors[theme].background,
+      backgroundColor: '#F8F9FA',
     },
-    container: {
-      flex: 1,
+    header: {
+      height: 140,
+      justifyContent: 'flex-end',
+      paddingBottom: 20,
     },
-    headerContainer: {
+    headerBg: {
+      ...StyleSheet.absoluteFillObject,
+      borderBottomLeftRadius: 30,
+      borderBottomRightRadius: 30,
+    },
+    headerContent: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      paddingHorizontal: 5, // --- CAMBIO: Ajustado para padding de contentContainer
-      paddingTop: 15, // --- CAMBIO: Añadido
-      marginBottom: 15, // --- CAMBIO: Añadido
+      paddingHorizontal: 25,
     },
-    title: {
-      fontSize: 32, // --- CAMBIO: Tamaño aumentado
+    headerTitle: {
+      fontSize: 28,
       fontWeight: 'bold',
-      color: Colors[theme].text,
+      color: 'white',
     },
-    addButton: {
-      backgroundColor: Colors[theme].tint,
-      padding: 10, // --- CAMBIO: Más padding
-      borderRadius: 25, // --- CAMBIO: Círculo perfecto
-      // --- CAMBIO: Sombra añadida ---
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.2,
-      shadowRadius: 3,
-      elevation: 4,
+    headerAddButton: {
+      overflow: 'hidden',
+      borderRadius: 15,
+    },
+    addIconBlur: {
+      padding: 6,
+      backgroundColor: 'rgba(255,255,255,0.2)',
+    },
+    listContent: {
+      padding: 20,
+      paddingBottom: 120,
     },
     petCard: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: Colors[theme].card,
+      backgroundColor: 'white',
       padding: 15,
-      borderRadius: 12,
+      borderRadius: 20,
       marginBottom: 15,
-      borderWidth: 1,
-      borderColor: Colors[theme].border,
-      // --- CAMBIO: Sombra añadida ---
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 3,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.05,
+      shadowRadius: 10,
+      elevation: 2,
     },
-    petAvatar: {
-      width: 60,
-      height: 60,
-      borderRadius: 30,
-      backgroundColor: Colors[theme].border,
+    petAvatarWrapper: {
+      width: 70,
+      height: 70,
+      borderRadius: 20,
       justifyContent: 'center',
       alignItems: 'center',
-      marginRight: 15,
+      marginRight: 18,
       overflow: 'hidden',
+    },
+    avatarBg: {
+      ...StyleSheet.absoluteFillObject,
     },
     petImage: {
       width: '100%',
@@ -177,36 +210,54 @@ const getStyles = (theme: 'light' | 'dark') =>
       flex: 1,
     },
     petName: {
-      fontSize: 20, // --- CAMBIO: Tamaño aumentado
-      fontWeight: 'bold',
-      color: Colors[theme].text,
+      fontSize: 20,
+      fontWeight: '700',
+      color: '#1A1A1A',
+    },
+    speciesTag: {
+      backgroundColor: '#F0F0F0',
+      alignSelf: 'flex-start',
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 8,
+      marginTop: 6,
     },
     petSpecies: {
-      fontSize: 16, // --- CAMBIO: Tamaño aumentado
-      color: Colors[theme].icon,
-      marginTop: 4,
+      fontSize: 13,
+      fontWeight: '600',
+      color: '#666',
     },
-    // --- NUEVOS ESTILOS PARA ESTADO VACÍO ---
     emptyContainer: {
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
-      padding: 20,
-      marginTop: 50,
+      paddingTop: 80,
     },
-    emptyIcon: {
-      color: Colors[theme].icon,
-      marginBottom: 15,
+    emptyIconCircle: {
+      width: 140,
+      height: 140,
+      borderRadius: 70,
+      backgroundColor: 'white',
+      justifyContent: 'center',
+      alignItems: 'center',
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.03,
+      shadowRadius: 10,
+      elevation: 1,
+      marginBottom: 30,
     },
     emptyTitle: {
-      fontSize: 20,
+      fontSize: 22,
       fontWeight: 'bold',
-      color: Colors[theme].text,
-      marginBottom: 10,
+      color: '#333',
+      marginBottom: 12,
     },
     emptyText: {
       fontSize: 16,
-      color: Colors[theme].icon,
+      color: '#999',
       textAlign: 'center',
+      lineHeight: 24,
+      paddingHorizontal: 40,
     },
   });

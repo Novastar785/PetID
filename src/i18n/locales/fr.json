@@ -1,0 +1,517 @@
+{
+    "common": {
+        "loading": "Chargement...",
+        "error": "Erreur",
+        "back": "Retour",
+        "ok": "OK",
+        "cancel": "Annuler",
+        "success": "Succès",
+        "save": "Enregistrer",
+        "delete": "Supprimer",
+        "edit": "Modifier",
+        "add": "Ajouter",
+        "search": "Rechercher",
+        "unknown": "Inconnu",
+        "error_load": "Impossible de charger les données.",
+        "missing_info": "Informations Manquantes",
+        "invalid_input": "Entrée Invalide",
+        "or": "OU",
+        "user": "Utilisateur",
+        "maybe_later": "Peut-être plus tard",
+        "next": "Suivant",
+        "update_error": "Erreur de mise à jour",
+        "delete_error": "Erreur de suppression",
+        "optional": "Optionnel"
+    },
+    "tabs": {
+        "home": "Accueil",
+        "pets": "Animaux",
+        "reminders": "Rappels",
+        "care": "Soins"
+    },
+    "welcome": {
+        "title": "Bienvenue sur PetID",
+        "subtitle": "Votre compagnon intelligent pour vos animaux",
+        "desc": "Suivez la vie de votre animal, des vaccins au poids quotidien, en un seul endroit.",
+        "get_started": "Commencer",
+        "features": {
+            "track": "Suivi Santé",
+            "remind": "Rappels",
+            "share": "Partage Profil"
+        },
+        "steps": {
+            "1": {
+                "title": "Tout Suivre",
+                "desc": "Gardez un relevé précis des poids, vaccins et événements de santé."
+            },
+            "2": {
+                "title": "Ne Jamais Oublier",
+                "desc": "Rappels intelligents pour les médicaments et rendez-vous."
+            },
+            "3": {
+                "title": "Soin Familial",
+                "desc": "Partagez le profil avec les soignants instantanément via QR."
+            }
+        },
+        "registration": {
+            "title": "Dernière Chose",
+            "subtitle": "Personnalisons votre expérience. Comment devrions-nous vous appeler ?",
+            "name_ph": "Votre Prénom",
+            "btn": "Commencer mon Voyage",
+            "name_required_title": "Nom Requis",
+            "name_required_msg": "Veuillez entrer votre nom pour continuer.",
+            "error_title": "Échec Inscription",
+            "error_msg": "Impossible de créer votre compte. Veuillez réessayer."
+        },
+        "name_question": "Comment devrions-nous vous appeler ?",
+        "name_placeholder": "Votre Nom",
+        "lets_be_friends": "Devenons amis",
+        "privacy_note": "Vos infos restent locales. Seuls les profils d'animaux sont synchronisés."
+    },
+    "home": {
+        "greeting": "Bonjour",
+        "pets_count": "Animaux",
+        "quick_actions": "Actions Rapides",
+        "add_pet": "Ajouter",
+        "set_task": "Tâche",
+        "lost_pet": "Perdu",
+        "upcoming_tasks": "Tâches à Venir",
+        "see_all": "Voir tout",
+        "no_tasks": "Tout est prêt ! Aucune tâche pour aujourd'hui."
+    },
+    "pets": {
+        "title": "Mes Animaux",
+        "empty_title": "Votre famille est calme...",
+        "empty_desc": "Vous n'avez pas encore ajouté d'animaux. Touchez le bouton ci-dessus pour commencer.",
+        "add_title": "Ajouter un Animal",
+        "add_subtitle": "Choisissez comment ajouter votre nouveau compagnon",
+        "create_new": "Créer Nouveau Profil",
+        "create_desc": "Commencez de zéro et enregistrez un nouveau profil.",
+        "import_code": "Importer via Code",
+        "import_desc": "Rejoignez un animal existant partagé par quelqu'un d'autre.",
+        "enter_code": "Code à 6 chiffres",
+        "join": "Rejoindre",
+        "invalid_code": "Code Invalide",
+        "invalid_code_msg": "Veuillez entrer un code de partage valide de 6 caractères.",
+        "success_join": "Succès !",
+        "join_msg": "Vous êtes maintenant soigneur de {{name}}.",
+        "not_found": "Introuvable",
+        "not_found_msg": "Aucun animal trouvé avec ce code.",
+        "no_pets_found": "Aucun animal trouvé.",
+        "scan_qr": "Scanner QR Code",
+        "scan_qr_desc": "Scannez un autre appareil pour rejoindre.",
+        "scan_instructions": "Alignez le QR code dans le cadre",
+        "camera_permission_denied": "La permission caméra est requise pour scanner les QR codes.",
+        "create": {
+            "title": "Ajouter Animal",
+            "name_label": "Nom de l'Animal",
+            "species_label": "Espèce",
+            "notes_label": "Notes Importantes",
+            "chip_label": "N° Puce",
+            "gender_label": "Genre",
+            "birth_label": "Date de Naissance",
+            "save_btn": "Créer le Profil",
+            "photo_permission_msg": "Accès aux photos nécessaire pour ajouter une image.",
+            "error_name": "Veuillez entrer le nom de l'animal.",
+            "success_add": "Animal ajouté avec succès.",
+            "select_gender": "Sélect. genre",
+            "select_date": "Sélect. date...",
+            "name_ph": "Ex: Médor",
+            "cat": "Chat",
+            "dog": "Chien",
+            "male": "Mâle",
+            "female": "Femelle"
+        },
+        "profile": {
+            "info": "Infos",
+            "weights": "Poids",
+            "vaccines": "Vaccins",
+            "activities": "Activités",
+            "caregivers": "Soigneurs",
+            "gender": "Genre",
+            "chip": "Puce #",
+            "age": "Âge",
+            "delete_pet": "Supprimer Animal",
+            "delete_confirm_title": "Supprimer {{name}} ?",
+            "delete_confirm_msg": "Ceci supprimera définitivement l'animal et son historique.",
+            "delete_success": "Animal supprimé avec succès.",
+            "share_pet_title": "Partager Accès",
+            "share_qr_desc": "Partager l'animal via QR",
+            "share_code_label": "Partagez ce code",
+            "share_code": "Code Partage",
+            "code_not_ready": "Code non prêt",
+            "sync_msg": "Assurez-vous que l'animal est synchronisé sur le cloud.",
+            "share_info_desc": "Les soignants peuvent entrer ce code pour rejoindre et gérer l'animal.",
+            "caregiver_role": "Rôle",
+            "id_error": "ID animal non trouvé.",
+            "show_qr": "Afficher ID (QR)",
+            "no_weights": "Aucun poids enregistré.",
+            "no_vaccines": "Aucun vaccin enregistré.",
+            "no_activities": "Aucune activité enregistrée.",
+            "only_you": "Vous seul gérez cet animal.",
+            "next_due": "Prochain",
+            "by": "par",
+            "owner": "Propriétaire",
+            "edit": {
+                "title": "Modifier {{name}}",
+                "save": "Mettre à jour",
+                "delete": "Supprimer",
+                "delete_title": "Confirmer Suppression",
+                "delete_msg": "Êtes-vous sûr ? Cette action est irréversible.",
+                "delete_confirm": "Oui, Supprimer",
+                "delete_success": "Animal supprimé.",
+                "update_success": "Animal mis à jour avec succès.",
+                "not_found": "Animal non trouvé.",
+                "error_load": "Erreur de chargement des données."
+            }
+        }
+    },
+    "reminders": {
+        "title": "Tâches & Soins",
+        "empty_title": "Aucune tâche prévue",
+        "empty_desc": "Suivez les besoins de vos animaux en ajoutant des rappels.",
+        "create_title": "Nouveau Rappel",
+        "edit_title": "Modifier Rappel",
+        "title_label": "Titre",
+        "title_ph": "ex. Vermifuge",
+        "pet_label": "Animal",
+        "general": "Tâche Générale",
+        "date_time": "Date & Heure",
+        "repeat": "Répéter",
+        "notes": "Notes",
+        "notes_ph": "ex. 1 comprimé avec le repas",
+        "save": "Définir Rappel",
+        "category_label": "Catégorie",
+        "subcategory_label": "Sous-catégorie",
+        "status_label": "Statut",
+        "type_label": "Type",
+        "date_label": "Date Début",
+        "time_label": "Heure Début",
+        "end_date": "Date Fin",
+        "select_pet": "Sélect. un animal",
+        "notify_before": "Notifier avant (min)",
+        "delete_reminder": "Supprimer Rappel",
+        "confirm_delete": "Confirmer Suppression",
+        "delete_msg": "Supprimer ce rappel ?",
+        "update_success": "Rappel mis à jour avec succès.",
+        "delete_success": "Rappel supprimé.",
+        "create_success": "Rappel créé avec succès.",
+        "validation_msg": "Veuillez remplir Catégorie, Titre et Animal.",
+        "invalid_date": "Date Invalide",
+        "past_date_msg": "Impossible de définir un rappel dans le passé.",
+        "time_past_error": "Heure passée pour aujourd'hui. Ajusté à l'heure actuelle.",
+        "not_found": "Rappel introuvable.",
+        "fetch_error": "Erreur lors de la récupération des rappels.",
+        "types": {
+            "one-time": "Une fois",
+            "daily": "Quotidien",
+            "weekly": "Hebdomadaire",
+            "monthly": "Mensuel",
+            "yearly": "Annuel",
+            "recurring": "Récurrent"
+        },
+        "categories": {
+            "medical": "Médical",
+            "vet_visits": "Vétérinaire",
+            "hygiene": "Hygiène",
+            "cleaning": "Nettoyage",
+            "activities": "Activités",
+            "food": "Nourriture",
+            "other": "Autre"
+        },
+        "units": {
+            "hours": "Heures",
+            "days": "Jours",
+            "weeks": "Semaines",
+            "years": "Années"
+        },
+        "status": {
+            "pending": "En attente",
+            "completed": "Terminé",
+            "cancelled": "Annulé"
+        }
+    },
+    "care": {
+        "title": "Services",
+        "tools": "Outils & Documents",
+        "report_title": "Rapport de Soins",
+        "report_desc": "Générez un PDF complet pour le vétérinaire.",
+        "poster_title": "Affiche Perdu",
+        "poster_desc": "Créez une affiche d'alerte.",
+        "info_text": "Les documents sont traités localement pour votre vie privée.",
+        "select_pet_title": "Sélect. Animal",
+        "report_select_pet": "Choisir l'animal pour le rapport PDF :",
+        "poster_select_pet": "Choisir l'animal pour l'affiche :",
+        "loading_report": "Chargement du rapport...",
+        "loading_poster": "Chargement de l'affiche...",
+        "generate_report_title": "Générer Rapport pour {{name}}",
+        "generate_report_desc": "Ce PDF contiendra l'historique complet, les poids et les vaccins.",
+        "generate_pdf_btn": "Générer & Partager PDF",
+        "generate_poster_title": "Générer Affiche pour {{name}}",
+        "generate_poster_desc": "Ceci créera une affiche prête à imprimer.",
+        "generate_poster_btn": "Générer & Partager l'affiche",
+        "sharing_error": "Le partage n'est pas disponible.",
+        "pdf_error": "Échec de génération PDF.",
+        "pdf": {
+            "report_title": "Rapport de Soins PetID",
+            "pet_info": "Infos Animal",
+            "weight_history": "Historique de Poids",
+            "vaccination_records": "Vaccinations",
+            "activity_log": "Registre d'Activités",
+            "important_notes": "Notes Importantes",
+            "no_notes": "Aucune note.",
+            "contact_info": "Contact",
+            "owner": "Propriétaire",
+            "generated_by": "Généré par PetID.",
+            "no_weight": "Aucun poids.",
+            "no_vaccines": "Aucun vaccin.",
+            "no_activities": "Aucune activité.",
+            "lost_pet_title": "ANIMAL PERDU",
+            "contact_immediately": "CONTACTER IMMÉDIATEMENT :",
+            "emergency_contact": "Contact Urgence",
+            "photo_unavailable": "(Photo non dispo)"
+        }
+    },
+    "public_profile": {
+        "loading": "Chargement des infos...",
+        "error": "Erreur",
+        "not_found_title": "Animal Non Trouvé",
+        "not_found_desc": "Cet ID est invalide ou l'animal a été supprimé.",
+        "intro": "Je suis {{name}} !",
+        "lost_desc": "Je suis un {{species}} perdu. Veuillez contacter mon propriétaire.",
+        "contact_info": "Infos du Propriétaire",
+        "contact_name": "Nom",
+        "contact_phone": "Tél",
+        "call_owner": "Appeler le Propriétaire",
+        "no_info": "Le propriétaire n'a pas fourni d'infos d'urgence publiques.",
+        "no_phone": "Aucun téléphone disponible."
+    },
+    "profile": {
+        "title": "Profil",
+        "edit_profile": "Modifier Profil",
+        "sign_out": "Déconnexion",
+        "delete_account": "Supprimer Compte",
+        "delete_title": "Supprimer Compte ?",
+        "delete_desc": "Irréversible. Toutes les données seront effacées.",
+        "type_confirm": "Tapez \"DELETE\" pour confirmer :",
+        "delete_forever": "Supprimer Définitivement",
+        "delete_keyword": "DELETE",
+        "delete_error": "Erreur lors de la suppression.",
+        "new_user": "Nouvel Utilisateur",
+        "error_load": "Erreur de chargement du profil.",
+        "update_success": "Profil mis à jour.",
+        "avatar_permission": "Accès photos requis.",
+        "personal_info_title": "Informations Personnelles",
+        "edit_profile_desc": "Stocké localement. Utilisé uniquement pour les rapports (Perdu / Soins).",
+        "manage_subscription_title": "Gérer l'abonnement",
+        "manage_subscription_desc": "Facturation et forfaits",
+        "legal_help_title": "Légal & Aide",
+        "help_support": "Aide & Support",
+        "edit": {
+            "title": "Modifier Profil",
+            "first_name": "Prénom",
+            "last_name": "Nom",
+            "phone": "Téléphone",
+            "email": "Email",
+            "address": "Adresse",
+            "city": "Ville",
+            "state": "État",
+            "zip": "Code Postal",
+            "emergency_contact": "Contact Urgence",
+            "emergency_phone": "Tél. Urgence",
+            "save": "Enregistrer"
+        },
+        "legal": {
+            "privacy": "Confidentialité",
+            "terms": "Conditions"
+        }
+    },
+    "records": {
+        "add_weight_title": "Ajouter Poids",
+        "weight_label": "Poids de l'Animal",
+        "weight_ph": "0.0",
+        "add_vaccination_title": "Ajouter Vaccin",
+        "vaccination_name": "Nom Vaccin",
+        "vaccination_ph": "ex: Rage, Parvovirus",
+        "application_date": "Date Application",
+        "next_due_date": "Prochaine Dose (Optionnel)",
+        "next_due_ph": "Sélect. date si besoin",
+        "add_activity_title": "Ajouter Activité",
+        "activity_type": "Type Activité",
+        "notes_label": "Notes (Optionnel)",
+        "weight_success": "Poids enregistré.",
+        "vaccination_success": "Vaccin enregistré.",
+        "activity_success": "Activité enregistrée.",
+        "weight_error": "Erreur sauvegarde poids.",
+        "vaccination_error": "Erreur sauvegarde vaccin.",
+        "activity_error": "Erreur sauvegarde activité.",
+        "invalid_weight": "Entrez un poids valide.",
+        "missing_vaccine_name": "Entrez le nom du vaccin.",
+        "activity_notes_ph": "Comment ça s'est passé ?",
+        "vaccine_notes_ph": "Effets secondaires ?",
+        "owner_placeholder": "Propriétaire",
+        "activities": {
+            "Appointment": "Rendez-vous",
+            "Flea Bath": "Bain puces",
+            "Food": "Nourriture",
+            "Grooming": "Toilettage",
+            "Medication": "Médicament",
+            "Surgery": "Chirurgie",
+            "Tick removal": "Retrait tiques",
+            "Treatment": "Traitement",
+            "Vomiting": "Vomissement",
+            "Walk": "Promenade",
+            "Deworming": "Vermifuge",
+            "Other": "Autre"
+        }
+    },
+    "paywall": {
+        "title": "Débloquez PetID Premium",
+        "subtitle": "Vos animaux méritent le meilleur de l'IA.",
+        "features": {
+            "unlimited": "Profils Illimités",
+            "sync": "Synchro Cloud",
+            "share": "Partager Accès",
+            "reports": "Rapports Santé"
+        },
+        "trial_btn": "Essai Gratuit 7 Jours",
+        "price": "Puis $29.99/an",
+        "manage_subscription": "Gérer l'abonnement",
+        "upgrade_plan": "Améliorer le plan",
+        "unlock_pro": "Débloquer fonctionnalités PRO",
+        "restore": "Restaurer",
+        "restore_desc": "Restaurer les achats",
+        "restore_success": "Achats restaurés avec succès.",
+        "restore_error": "Impossible de restaurer les achats."
+    },
+    "notifications": {
+        "permission_title": "Restez Notifié",
+        "permission_msg": "Accès requis pour les rappels de soins."
+    },
+    "legal": {
+        "privacy_title": "Politique de Confidentialité",
+        "terms_title": "Conditions d'Utilisation",
+        "last_updated": "Dernière mise à jour : Janvier 2026",
+        "privacy": {
+            "intro": "Cette Politique de Confidentialité explique comment ADSEGOM LTD collecte, utilise et divulgue des informations vous concernant lorsque vous utilisez PetID.",
+            "section_1": {
+                "title": "1. Informations que nous collectons",
+                "sub_a": "a. Informations que vous fournissez",
+                "content_a": "• Contenu Utilisateur : Photos de dossiers d'animaux, étiquettes médicales ou données connexes pour le traitement et l'organisation.",
+                "sub_b": "b. Informations collectées automatiquement",
+                "content_b": "• Données d'Utilisation : Fonctionnalités utilisées, fréquence.\n• Informations Appareil : Modèle, version OS.\n• Identifiants Anonymes : ID utilisateur app pour abonnements."
+            },
+            "section_2": {
+                "title": "2. Comment nous utilisons vos informations",
+                "content": "• Fournir et améliorer l'App.\n• Traiter les Demandes : Identifier les informations sur les animaux et fournir un contexte éducatif.\n• Usage des Images : Nous utilisons les données de vos photos uniquement pour l'analyse des dossiers demandés. Pas d'authentification ni de suivi.\n• Données partagées avec fournisseurs de services uniquement pendant l'analyse.\n• Gérer comptes et abonnements.\n• Répondre au support."
+            },
+            "section_3": {
+                "title": "3. Partage de vos informations",
+                "content": "Nous ne vendons pas vos données personnelles. Partage uniquement avec Fournisseurs de Services (traitement), Backend (stockage) et Obligations Légales."
+            },
+            "section_4": {
+                "title": "4. Traitement et Conservation des Images",
+                "content": "• Images envoyées aux fournisseurs de services de manière sécurisée.\n• Conservation : NOUS NE stockons PAS vos images sources en permanence après traitement.\n• Politique de Données : Pas de vente ni transfert à des tiers.\n• Conservation des infos de compte anonymes tant qu'elles sont actives."
+            },
+            "section_5": {
+                "title": "5. Sécurité des Données",
+                "content": "Mesures de sécurité standard. Aucune transmission Internet n'est 100% sécurisée."
+            },
+            "section_6": {
+                "title": "6. Suppression des Données",
+                "content": "Vous pouvez demander la suppression de votre compte et données dans l'app ou en nous contactant."
+            },
+            "section_7": {
+                "title": "7. Confidentialité des Enfants",
+                "content": "L'App n'est pas destinée aux moins de 18 ans. Nous ne collectons pas sciemment d'infos sur les enfants."
+            },
+            "section_8": {
+                "title": "8. Modifications de la Politique",
+                "content": "Nous pouvons mettre à jour cette politique. Nous vous notifierons."
+            },
+            "section_9": {
+                "title": "9. Contactez-nous",
+                "content": "Questions à info@rizzflows.com (ADSEGOM LTD)."
+            }
+        },
+        "terms": {
+            "intro": "Bienvenue sur PetID, exploité par ADSEGOM LTD. Ces Conditions d'Utilisation régissent votre utilisation de l'App. En utilisant les Services, vous acceptez ces conditions.",
+            "section_1": {
+                "title": "1. Accord et Éligibilité",
+                "content": "L'App est destinée aux utilisateurs de 18 ans et plus. Les mineurs ne sont pas autorisés.",
+                "sub_reps": "Représentations de l'Utilisateur :",
+                "content_reps": "• Capacité légale d'accepter ces termes.\n• Pas mineur.\n• Pas de moyens automatisés.\n• Pas d'usage illégal."
+            },
+            "section_2": {
+                "title": "2. Description et Avertissement",
+                "content": "PetID est un outil éducatif et organisationnel pour gérer les dossiers d'animaux. Permet l'analyse de photos.",
+                "sub_ai": "AVERTISSEMENT IMPORTANT :",
+                "content_ai": "Le contenu peut être généré par Intelligence Artificielle ou systèmes automatisés. Peut contenir des erreurs. Pas de garantie d'exactitude. Données éducatives/organisationnelles uniquement, pas pour la santé vétérinaire critique. Vous êtes responsable de vérifier les infos."
+            },
+            "section_3": {
+                "title": "3. Achats et Abonnements",
+                "content": "Paiements : Transactions traitées par l'App Store.\nAbonnements : Renouvellement automatique sauf annulation 24h avant.\nAnnulation : Achats non remboursables. Demandes via Apple ou Google."
+            },
+            "section_4": {
+                "title": "4. Propriété Intellectuelle",
+                "content": "Nous détenons tous les droits de propriété intellectuelle. Nous vous accordons une licence limitée révocable."
+            },
+            "section_5": {
+                "title": "5. Contributions Utilisateur",
+                "content": "En publiant des photos, vous nous accordez le droit de les utiliser pour fournir le service d'analyse."
+            },
+            "section_6": {
+                "title": "6. Activités Interdites",
+                "content": "• Récupération systématique de données.\n• Fraude.\n• Virus.\n• Contenu illégal."
+            },
+            "section_7": {
+                "title": "7. Contenu Tiers",
+                "content": "Nous ne surveillons pas les liens tiers."
+            },
+            "section_8": {
+                "title": "8. Résiliation",
+                "content": "Nous pouvons refuser l'accès pour violation des termes."
+            },
+            "section_9": {
+                "title": "9. Modifications",
+                "content": "Nous pouvons modifier les Services à tout moment."
+            },
+            "section_10": {
+                "title": "10. Exclusion de Garanties",
+                "content": "LES SERVICES SONT FOURNIS 'TELS QUELS'. UTILISATION À VOS RISQUES."
+            },
+            "section_11": {
+                "title": "11. Limitations de Responsabilité",
+                "content": "NOUS NE SOMMES PAS RESPONSABLES DES DOMMAGES INDIRECTS OU PUNITIFS."
+            },
+            "section_12": {
+                "title": "12. Indemnisation",
+                "content": "Vous acceptez de nous indemniser contre toute réclamation."
+            },
+            "section_13": {
+                "title": "13. Politique de Confidentialité",
+                "content": "Consultez notre Politique de Confidentialité incorporée."
+            },
+            "section_14": {
+                "title": "14. Communications Électroniques",
+                "content": "Vous consentez à recevoir des communications électroniques."
+            },
+            "section_15": {
+                "title": "15. Loi Applicable",
+                "content": "Lois du Delaware (États-Unis)."
+            },
+            "section_16": {
+                "title": "16. Résolution des Litiges",
+                "content": "Arbitrage exécutoire dans le Delaware."
+            },
+            "section_17": {
+                "title": "17. Divers",
+                "content": "Constitue l'accord intégral."
+            },
+            "section_18": {
+                "title": "18. Contactez-nous",
+                "content": "Questions : info@rizzflows.com (ADSEGOM LTD)."
+            }
+        }
+    }
+}

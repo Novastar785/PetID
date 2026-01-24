@@ -1,29 +1,28 @@
-import { Text, View } from '@/components/Themed'; // ¡Usamos Themed!
-import Colors from '@/constants/Colors'; // Importamos Colors
-import { supabase } from '@/lib/supabase';
-import { Ionicons } from '@expo/vector-icons'; // Importamos Ionicons
-import { router, useFocusEffect } from 'expo-router';
+import ModernAlert from '@/components/ModernAlert';
+import Colors from '@/constants/Colors';
+import { database, Reminder } from '@/lib/database';
+import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Link, router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
-  Alert,
+  Dimensions,
   Pressable,
   SectionList,
   StyleSheet,
-  useColorScheme, // Importamos useColorScheme
+  Text,
+  View
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type Reminder = {
-  id: string;
-  title: string;
-  status: 'pending' | 'completed' | 'cancelled';
-  type: 'event' | 'recurring';
-  start_datetime: string;
-  pets: { id: string; nombre: string } | null;
-};
+const { width } = Dimensions.get('window');
 
 export default function RemindersIndexScreen() {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [sections, setSections] = useState<
     { title: string; data: Reminder[] }[]
   >([]);
@@ -31,61 +30,53 @@ export default function RemindersIndexScreen() {
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
   >({});
+  const [alertConfig, setAlertConfig] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'info';
+    onClose?: () => void;
+  }>({
+    visible: false,
+    title: '',
+    message: '',
+    type: 'success',
+  });
 
-  const colorScheme = useColorScheme() ?? 'light';
+  const colorScheme = 'light';
   const styles = getStyles(colorScheme);
-  const tintColor = Colors[colorScheme].tint;
-  const iconColor = Colors[colorScheme].icon;
+  const tintColor = Colors.light.tint;
 
   async function fetchReminders() {
     setLoading(true);
+    try {
+      const data = await database.getReminders();
+      const grouped: Record<string, any[]> = {};
+      (data || []).forEach((r) => {
+        const petName = r.pets?.nombre || t('reminders.general');
+        if (!grouped[petName]) grouped[petName] = [];
+        grouped[petName].push(r);
+      });
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      Alert.alert('Error', 'No user session found.');
+      const sectionData = Object.keys(grouped).map((petName) => ({
+        title: petName,
+        data: grouped[petName],
+      }));
+
+      const initialExpanded: Record<string, boolean> = {};
+      sectionData.forEach((s) => (initialExpanded[s.title] = true));
+      setExpandedSections(initialExpanded);
+      setSections(sectionData);
+    } catch (error) {
+      setAlertConfig({
+        visible: true,
+        title: t('common.error'),
+        message: t('reminders.fetch_error'),
+        type: 'error',
+      });
+    } finally {
       setLoading(false);
-      return;
     }
-
-    // --- CAMBIO: Ya no filtramos por status: 'pending' ---
-    const { data, error } = (await supabase
-      .from('reminders')
-      .select('id, title, status, type, start_datetime, pets (id, nombre)')
-      .eq('user_id', user.id)
-      .order('start_datetime', { ascending: true })) as {
-      data: Reminder[] | null;
-      error: any;
-    };
-
-    if (error) {
-      console.error(error);
-      Alert.alert('Error', 'Failed to fetch reminders.');
-      setLoading(false);
-      return;
-    }
-
-    // Agrupar reminders por mascota
-    const grouped: Record<string, Reminder[]> = {};
-    (data || []).forEach((r) => {
-      const petName = r.pets?.nombre || 'General Reminder'; // --- CAMBIO: fallback
-      if (!grouped[petName]) grouped[petName] = [];
-      grouped[petName].push(r);
-    });
-
-    const sectionData = Object.keys(grouped).map((petName) => ({
-      title: petName,
-      data: grouped[petName],
-    }));
-
-    // --- CAMBIO: Expandir todas las secciones por defecto ---
-    const initialExpanded: Record<string, boolean> = {};
-    sectionData.forEach((s) => (initialExpanded[s.title] = true));
-    setExpandedSections(initialExpanded);
-
-    setSections(sectionData);
-    setLoading(false);
   }
 
   useFocusEffect(
@@ -103,209 +94,265 @@ export default function RemindersIndexScreen() {
 
   const renderReminder = ({ item }: { item: Reminder }) => {
     const date = new Date(item.start_datetime);
-    const formattedDate = date.toLocaleString([], {
+    const formattedDate = date.toLocaleDateString(undefined, {
       month: 'short',
       day: 'numeric',
+    });
+    const formattedTime = date.toLocaleTimeString(undefined, {
       hour: '2-digit',
       minute: '2-digit',
     });
 
-    // --- CAMBIO: Colores de estado semánticos correctos ---
-    const statusColor =
-      item.status === 'completed'
-        ? '#34C759' // Verde
-        : item.status === 'cancelled'
-        ? '#FF3B30' // Rojo
-        : '#FFD60A'; // Amarillo/Naranja para Pending
+    const statusConfig = {
+      completed: { color: '#34C759', icon: 'checkmark-circle' },
+      cancelled: { color: '#FF3B30', icon: 'close-circle' },
+      pending: { color: Colors.light.tint, icon: 'time-outline' },
+    };
 
-    // --- CAMBIO: Eliminada la lógica de 'statusTextColor' ---
-    // const statusTextColor =
-    //   item.status === 'pending' ? 'white' : 'black';
+    const config = statusConfig[item.status as keyof typeof statusConfig] || statusConfig.pending;
 
     return (
       <Pressable
         style={styles.card}
         onPress={() => router.push(`/(app)/(tabs)/reminders/${item.id}`)}>
-        <View style={styles.cardHeader}>
+        <View style={[styles.statusIndicator, { backgroundColor: config.color }]} />
+        <View style={styles.cardInfo}>
           <Text style={styles.cardTitle}>{item.title}</Text>
-          <View style={[styles.statusBadge, { backgroundColor: statusColor }]}>
-            {/* --- CAMBIO: 'style' simplificado para usar el color de 'statusText' --- */}
-            <Text style={styles.statusText}>
-              {item.status.toUpperCase()}
-            </Text>
+          <View style={styles.cardFooter}>
+            <View style={styles.footerItem}>
+              <Ionicons name="calendar-outline" size={12} color="#8E8E93" />
+              <Text style={styles.footerText}>{formattedDate}</Text>
+            </View>
+            <View style={styles.footerItem}>
+              <Ionicons name="time-outline" size={12} color="#8E8E93" />
+              <Text style={styles.footerText}>{formattedTime}</Text>
+            </View>
           </View>
         </View>
-        <Text style={styles.cardSub}>
-          {item.type === 'recurring' ? '🔁 Recurring' : '📅 One-Time'} •{' '}
-          {formattedDate}
-        </Text>
+        <Ionicons name={config.icon as any} size={24} color={config.color} style={styles.statusIcon} />
       </Pressable>
     );
   };
 
-  if (loading) {
-    return (
-      // Usamos Themed View para el loader
-      <View style={styles.loaderContainer}>
-        <ActivityIndicator size="large" color={tintColor} />
-      </View>
-    );
-  }
-
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <Text style={styles.mainTitle}>Reminders</Text>
-
-        {sections.length === 0 ? (
-          <Text style={styles.noReminders}>No reminders yet.</Text>
-        ) : (
-          <SectionList
-            sections={sections}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item, section }) =>
-              expandedSections[section.title] ? renderReminder({ item }) : null
-            }
-            renderSectionHeader={({ section: { title, data } }) => {
-              const isExpanded = expandedSections[title];
-              return (
-                <Pressable
-                  onPress={() => toggleSection(title)}
-                  style={styles.sectionHeaderRow}>
-                  <Text style={styles.sectionHeader}>
-                    {isExpanded ? '▼' : '▶'}{' '}
-                    {title === 'General Reminder' ? '🗓️' : '🐾'} {title}
-                  </Text>
-                  <Text style={styles.sectionCount}>{data.length}</Text>
-                </Pressable>
-              );
-            }}
-            contentContainerStyle={{ paddingBottom: 120 }}
-          />
-        )}
-
-        {/* FAB usa el tintColor */}
-        <Pressable
-          style={styles.fab}
-          onPress={() => router.push('/(app)/(tabs)/reminders/create')}>
-          {/* Usamos Ionicons para el FAB */}
-          <Ionicons name="add" size={30} color="white" />
-        </Pressable>
+    <View style={styles.mainContainer}>
+      <View style={[styles.header, { height: 120 + insets.top }]}>
+        <LinearGradient
+          colors={[tintColor, '#2E8B57']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.headerBg}
+        />
+        <View style={[styles.headerContent, { paddingTop: insets.top + 20 }]}>
+          <Text style={styles.headerTitle}>{t('reminders.title')}</Text>
+          <Link href="/(app)/(tabs)/reminders/create" asChild>
+            <Pressable style={styles.headerAddButton}>
+              <BlurView intensity={30} tint="light" style={styles.addIconBlur}>
+                <Ionicons name="add" size={28} color="white" />
+              </BlurView>
+            </Pressable>
+          </Link>
+        </View>
       </View>
-    </SafeAreaView>
+
+      {loading ? (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color={tintColor} />
+        </View>
+      ) : sections.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <Ionicons name="calendar-outline" size={80} color="#E0E0E0" />
+          <Text style={styles.emptyTitle}>{t('reminders.empty_title')}</Text>
+          <Text style={styles.emptyText}>{t('reminders.empty_desc')}</Text>
+        </View>
+      ) : (
+        <SectionList
+          sections={sections}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item, section }) =>
+            expandedSections[section.title] ? renderReminder({ item }) : null
+          }
+          renderSectionHeader={({ section: { title, data } }) => {
+            const isExpanded = expandedSections[title];
+            return (
+              <Pressable
+                onPress={() => toggleSection(title)}
+                style={styles.sectionHeaderRow}>
+                <View style={styles.sectionTitleGroup}>
+                  <Ionicons name={title === t('reminders.general') ? 'calendar' : 'paw'} size={18} color={tintColor} />
+                  <Text style={styles.sectionHeader}>{title}</Text>
+                </View>
+                <View style={styles.sectionBadge}>
+                  <Text style={styles.sectionCount}>{data.length}</Text>
+                  <Ionicons name={isExpanded ? 'chevron-down' : 'chevron-forward'} size={16} color="#999" />
+                </View>
+              </Pressable>
+            );
+          }}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
+
+      <ModernAlert
+        visible={alertConfig.visible}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+        onClose={() => {
+          if (alertConfig.onClose) {
+            alertConfig.onClose();
+          }
+          setAlertConfig((prev) => ({ ...prev, visible: false }));
+        }}
+      />
+    </View>
   );
 }
 
-// Estilos dinámicos
 const getStyles = (theme: 'light' | 'dark') =>
   StyleSheet.create({
-    safeArea: {
+    mainContainer: {
       flex: 1,
-      backgroundColor: Colors[theme].background,
+      backgroundColor: '#F8F9FA',
     },
-    container: {
-      flex: 1,
-      backgroundColor: Colors[theme].background,
-      padding: 20,
+    header: {
+      height: 140,
+      justifyContent: 'flex-end',
+      paddingBottom: 20,
+    },
+    headerBg: {
+      ...StyleSheet.absoluteFillObject,
+      borderBottomLeftRadius: 30,
+      borderBottomRightRadius: 30,
+    },
+    headerContent: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 25,
+    },
+    headerTitle: {
+      fontSize: 28,
+      fontWeight: 'bold',
+      color: 'white',
+    },
+    headerAddButton: {
+      overflow: 'hidden',
+      borderRadius: 15,
+    },
+    addIconBlur: {
+      padding: 6,
+      backgroundColor: 'rgba(255,255,255,0.2)',
     },
     loaderContainer: {
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
-      backgroundColor: Colors[theme].background,
     },
-    mainTitle: {
-      fontSize: 32,
-      fontWeight: 'bold',
-      color: Colors[theme].text,
-      marginBottom: 15,
-      textAlign: 'center',
+    listContent: {
+      padding: 20,
+      paddingBottom: 120,
     },
     sectionHeaderRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
+      marginTop: 25,
+      marginBottom: 15,
+    },
+    sectionTitleGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    sectionHeader: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: '#333',
+      marginLeft: 10,
+    },
+    sectionBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: 'white',
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 12,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.05,
+      shadowRadius: 5,
+      elevation: 1,
+    },
+    sectionCount: {
+      fontSize: 13,
+      fontWeight: 'bold',
+      color: '#666',
+      marginRight: 6,
+    },
+    card: {
+      backgroundColor: 'white',
+      borderRadius: 18,
+      padding: 16,
+      marginBottom: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.04,
+      shadowRadius: 8,
+      elevation: 2,
+    },
+    statusIndicator: {
+      width: 4,
+      height: 35,
+      borderRadius: 2,
+      marginRight: 15,
+    },
+    cardInfo: {
+      flex: 1,
+    },
+    cardTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: '#1A1A1A',
+      marginBottom: 6,
+    },
+    cardFooter: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    footerItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginRight: 15,
+    },
+    footerText: {
+      fontSize: 12,
+      color: '#8E8E93',
+      marginLeft: 4,
+    },
+    statusIcon: {
+      marginLeft: 10,
+    },
+    emptyContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingTop: 80,
+    },
+    emptyTitle: {
+      fontSize: 22,
+      fontWeight: 'bold',
+      color: '#333',
       marginTop: 20,
       marginBottom: 10,
     },
-    sectionHeader: {
-      fontSize: 20,
-      fontWeight: '600',
-      color: Colors[theme].tint,
-    },
-    sectionCount: {
-      fontSize: 14,
-      color: Colors[theme].icon,
-      backgroundColor: Colors[theme].card,
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: 6,
-    },
-    noReminders: {
-      color: Colors[theme].icon,
-      textAlign: 'center',
-      marginTop: 40,
+    emptyText: {
       fontSize: 16,
-    },
-    card: {
-      backgroundColor: Colors[theme].card,
-      padding: 16,
-      borderRadius: 10,
-      marginBottom: 10,
-      borderWidth: 1,
-      borderColor: Colors[theme].border,
-      // --- CAMBIO: Sombra añadida ---
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 3,
-    },
-    cardHeader: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-    },
-    cardTitle: {
-      fontSize: 18,
-      fontWeight: 'bold',
-      color: Colors[theme].text,
-    },
-    cardSub: {
-      color: Colors[theme].icon,
-      fontSize: 14,
-      marginTop: 4,
-    },
-    statusBadge: {
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: 6,
-    },
-    statusText: {
-      color: '#000', // --- CAMBIO: Color de texto fijado a negro para legibilidad
-      fontWeight: 'bold',
-      fontSize: 12,
-    },
-    fab: {
-      position: 'absolute',
-      right: 20,
-      bottom: 30,
-      backgroundColor: Colors[theme].tint,
-      width: 60,
-      height: 60,
-      borderRadius: 30,
-      justifyContent: 'center',
-      alignItems: 'center',
-      elevation: 6,
-      shadowColor: '#000',
-      shadowOpacity: 0.3,
-      shadowRadius: 5,
-      shadowOffset: { width: 0, height: 3 },
-    },
-    fabText: {
-      color: '#FFF',
-      fontSize: 34,
-      lineHeight: 36,
-      fontWeight: 'bold',
+      color: '#999',
+      textAlign: 'center',
+      paddingHorizontal: 50,
+      lineHeight: 24,
     },
   });

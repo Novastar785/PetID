@@ -1,52 +1,61 @@
-import * as Notifications from 'expo-notifications';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Platform } from 'react-native';
-import { supabase } from './supabase';
+import { database } from './database';
 
 // ID para las acciones de la notificación
 const REMINDER_CATEGORY_ID = 'reminder-actions';
 
-/**
- * Configura las categorías de notificación (botones "Completed" y "Cancel").
- * Debe llamarse una vez al inicio de la app.
- */
-export async function setupNotificationCategories() {
-  await Notifications.setNotificationCategoryAsync(REMINDER_CATEGORY_ID, [
-    {
-      identifier: 'completed',
-      buttonTitle: 'Completed', // Botón de completar
-      options: {
-        opensAppToForeground: false, // No abre la app, se maneja en segundo plano
-      },
-    },
-    {
-      identifier: 'cancelled',
-      buttonTitle: 'Cancel', // Botón de cancelar
-      options: {
-        opensAppToForeground: false,
-        destructive: true, // Tono rojo en iOS
-      },
-    },
-  ]);
+const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
+// Helper to get notifications safely
+async function getNotifications() {
+  return require('expo-notifications');
 }
 
-// Configura cómo la app maneja las notificaciones cuando está abierta
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
+/**
+ * Configura las categorías de notificación (botones "Completed" y "Cancel").
+ */
+export async function setupNotificationCategories() {
+  const Notifications = await getNotifications();
+  if (!Notifications) return;
+
+  try {
+    await Notifications.setNotificationCategoryAsync(REMINDER_CATEGORY_ID, [
+      {
+        identifier: 'completed',
+        buttonTitle: 'Completed',
+        options: {
+          opensAppToForeground: false,
+        },
+      },
+      {
+        identifier: 'cancelled',
+        buttonTitle: 'Cancel',
+        options: {
+          opensAppToForeground: false,
+          isDestructive: true,
+        },
+      },
+    ]);
+  } catch (e) {
+    console.warn("Categories not supported in this environment");
+  }
+}
 
 /**
  * Pide permisos de notificación al usuario.
  */
 export async function requestNotificationPermissions() {
+  const Notifications = await getNotifications();
+  if (!Notifications) {
+    console.log("Notifications not available in Expo Go Android");
+    return false;
+  }
+
   const { status } = await Notifications.getPermissionsAsync();
   if (status !== 'granted') {
     const { status: newStatus } = await Notifications.requestPermissionsAsync();
     if (newStatus !== 'granted') {
-      alert('Notifications permission not granted.'); // Alerta en inglés
       return false;
     }
   }
@@ -81,12 +90,14 @@ function calculateNextRecurrence(
 
 /**
  * Programa una notificación para un recordatorio.
- * Acepta la lógica de 'notify_before_minutes'.
  */
 export async function scheduleReminderNotification(
   reminder: any,
   petName: string
 ) {
+  const Notifications = await getNotifications();
+  if (!Notifications) return null;
+
   const {
     id,
     title,
@@ -96,34 +107,26 @@ export async function scheduleReminderNotification(
     notify_before_minutes,
   } = reminder;
 
-  // 1. Calcular la fecha de disparo (trigger)
   const triggerDate = new Date(start_datetime);
-  
-  // *** NUEVA LÓGICA ***
-  // Si es 'one-time' y tiene 'notify_before_minutes', resta esos minutos.
   if (type === 'one-time' && notify_before_minutes > 0) {
     triggerDate.setMinutes(triggerDate.getMinutes() - notify_before_minutes);
   }
 
-  // 2. Verificar que la fecha no sea en el pasado
   if (triggerDate < new Date()) {
-    console.log('Cannot schedule notification for a past date.');
     return null;
   }
 
-  // 3. Crear el cuerpo del mensaje (en inglés)
   const body = notes
     ? `Did you ${notes} for ${petName}?`
     : `Time for ${title} for ${petName}!`;
 
-  const trigger: Notifications.NotificationTriggerInput =
-    Platform.OS === 'ios'
-      ? { type: 'date', date: triggerDate }
-      : {
-          type: 'date',
-          date: triggerDate.getTime(),
-          channelId: 'reminders', // Canal de Android
-        };
+  const trigger: any = {
+    date: triggerDate,
+  };
+
+  if (Platform.OS === 'android') {
+    trigger.channelId = 'reminders';
+  }
 
   try {
     const notificationId = await Notifications.scheduleNotificationAsync({
@@ -132,9 +135,9 @@ export async function scheduleReminderNotification(
         body: body,
         sound: true,
         data: {
-          reminderId: id, // Adjuntamos el ID del recordatorio
+          reminderId: id,
         },
-        categoryIdentifier: REMINDER_CATEGORY_ID, // Usamos las acciones
+        categoryIdentifier: REMINDER_CATEGORY_ID,
       },
       trigger,
     });
@@ -146,83 +149,65 @@ export async function scheduleReminderNotification(
 }
 
 /**
- * Maneja la respuesta del usuario a una notificación (botón "Completed" o "Cancel").
+ * Maneja la respuesta del usuario a una notificación.
  */
 export async function handleNotificationResponse(
   reminderId: string,
   actionIdentifier: string
 ) {
-  const { data: reminder, error: fetchError } = await supabase
-    .from('reminders')
-    .select('*')
-    .eq('id', reminderId)
-    .single();
+  const allReminders = await database.getReminders();
+  const reminder = allReminders.find((r) => r.id === reminderId);
 
-  if (fetchError || !reminder) {
-    console.error('Could not find reminder to update:', fetchError?.message);
-    return;
-  }
+  if (!reminder) return;
 
-  // 1. Si el usuario presiona "Cancel"
   if (actionIdentifier === 'cancelled') {
-    await supabase
-      .from('reminders')
-      .update({ status: 'cancelled', notification_id: null })
-      .eq('id', reminderId);
+    await database.saveReminder({
+      ...reminder,
+      status: 'cancelled',
+      notification_id: null,
+    } as any);
     return;
   }
 
-  // 2. Si el usuario presiona "Completed"
   if (actionIdentifier === 'completed') {
-    // Si es 'one-time', solo se marca como completado y termina.
     if (reminder.type === 'one-time') {
-      await supabase
-        .from('reminders')
-        .update({ status: 'completed', notification_id: null })
-        .eq('id', reminderId);
+      await database.saveReminder({
+        ...reminder,
+        status: 'completed',
+        notification_id: null,
+      } as any);
       return;
     }
 
-    // Si es 'recurring', se calcula la próxima fecha.
     if (reminder.type === 'recurring') {
       const nextDate = calculateNextRecurrence(
         reminder.start_datetime,
-        reminder.recurrence_interval,
-        reminder.recurrence_type
+        reminder.recurrence_interval as number,
+        reminder.recurrence_type as any
       );
-      const endDate = new Date(reminder.end_datetime);
+      const endDate = new Date(reminder.end_datetime as string);
 
-      // Verificar si la próxima fecha supera la fecha de fin
       if (nextDate > endDate) {
-        // Esta era la última recurrencia. Marcar como completado.
-        await supabase
-          .from('reminders')
-          .update({ status: 'completed', notification_id: null })
-          .eq('id', reminderId);
+        await database.saveReminder({
+          ...reminder,
+          status: 'completed',
+          notification_id: null,
+        } as any);
       } else {
-        // Aún no termina. Reprogramar.
-        const { data: pet } = await supabase
-          .from('pets')
-          .select('nombre')
-          .eq('id', reminder.pet_id)
-          .single();
+        const pet = await database.getPetById(reminder.pet_id as string);
         const petName = pet?.nombre || 'your pet';
 
-        // Crear la *nueva* notificación para la *próxima* fecha
         const newNotificationId = await scheduleReminderNotification(
           { ...reminder, start_datetime: nextDate.toISOString() },
           petName
         );
 
-        // Actualizar el recordatorio en la BD con la nueva fecha y el nuevo ID de notificación
-        await supabase
-          .from('reminders')
-          .update({
-            start_datetime: nextDate.toISOString(),
-            notification_id: newNotificationId,
-            status: 'pending', // Asegurarse de que siga 'pending'
-          })
-          .eq('id', reminderId);
+        await database.saveReminder({
+          ...reminder,
+          start_datetime: nextDate.toISOString(),
+          notification_id: newNotificationId,
+          status: 'pending',
+        } as any);
       }
     }
   }
@@ -232,10 +217,28 @@ export async function handleNotificationResponse(
  * Cancela una notificación programada si existe.
  */
 export async function cancelScheduledNotification(notificationId: string) {
-  if (!notificationId) return;
+  const Notifications = await getNotifications();
+  if (!Notifications || !notificationId) return;
   try {
     await Notifications.cancelScheduledNotificationAsync(notificationId);
   } catch (e) {
     console.error('Error cancelling notification:', e);
   }
+}
+
+// Global handler setup needs to be done carefully
+// We'll export a setup function instead of top-level calling
+export async function setupNotificationHandler() {
+  const Notifications = await getNotifications();
+  if (!Notifications) return;
+
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowAlert: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    }),
+  });
 }

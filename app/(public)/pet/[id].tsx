@@ -1,18 +1,19 @@
 import Colors from '@/constants/Colors';
-import { supabase } from '@/lib/supabase';
+import { database } from '@/lib/database';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
-    ActivityIndicator,
-    Alert,
-    Image,
-    Linking,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Alert,
+  Image,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,14 +22,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
  * Cualquiera con el enlace puede ver esto, sin iniciar sesión.
  */
 export default function PublicPetProfile() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [loading, setLoading] = useState(true);
+  const colorScheme = 'light'; // Always light for public profile
+  const styles = getStyles(); // Instantiate styles
+  const tintColor = Colors.light.tint; // Define tintColor
   const [pet, setPet] = useState<any>(null);
   const [owner, setOwner] = useState<any>(null);
-
-  const styles = getStyles(); // Usamos estilos fijos (modo claro)
-  const tintColor = Colors.light.tint;
-
   useEffect(() => {
     if (!id) {
       setLoading(false);
@@ -36,35 +37,30 @@ export default function PublicPetProfile() {
     }
 
     async function fetchPublicData() {
-      // 1. Obtener la información de la mascota
-      const { data: petData, error: petError } = await supabase
-        .from('pets')
-        .select('nombre, especie, foto_url, user_id') // Obtenemos el user_id
-        .eq('id', id)
-        .single();
+      try {
+        // 1. Obtener la información de la mascota localmente
+        const petData = await database.getPetById(id as string);
 
-      if (petError || !petData) {
-        console.error('Error fetching pet:', petError);
-        setPet(null);
+        if (!petData) {
+          setPet(null);
+          setLoading(false);
+          return;
+        }
+        setPet(petData);
+
+        // 2. Obtener el perfil local para la info de emergencia
+        const profile = await database.getProfile();
+        if (profile) {
+          setOwner({
+            emergency_contact_name: (profile as any).emergency_contact_name,
+            emergency_contact_phone: (profile as any).emergency_contact_phone,
+          });
+        }
+      } catch (e) {
+        console.error('Error fetching local public data:', e);
+      } finally {
         setLoading(false);
-        return;
       }
-      setPet(petData);
-
-      // 2. Usar el user_id de la mascota para buscar la info de emergencia del dueño
-      const { data: ownerData, error: ownerError } = await supabase
-        .from('profiles')
-        .select('emergency_contact_name, emergency_contact_phone') // ¡Solo info de emergencia!
-        .eq('id', petData.user_id)
-        .single();
-
-      if (ownerError) {
-        console.error('Error fetching owner:', ownerError);
-      } else if (ownerData) {
-        setOwner(ownerData);
-      }
-
-      setLoading(false);
     }
 
     fetchPublicData();
@@ -74,8 +70,7 @@ export default function PublicPetProfile() {
     if (owner?.emergency_contact_phone) {
       Linking.openURL(`tel:${owner.emergency_contact_phone}`);
     } else {
-      // Ahora 'Alert' es válido
-      Alert.alert('Error', 'No contact phone is available.');
+      Alert.alert(t('common.error'), t('public_profile.no_phone'));
     }
   };
 
@@ -83,7 +78,7 @@ export default function PublicPetProfile() {
     return (
       <View style={styles.loaderContainer}>
         <ActivityIndicator size="large" color={tintColor} />
-        <Text style={styles.loaderText}>Loading pet info...</Text>
+        <Text style={styles.loaderText}>{t('public_profile.loading')}</Text>
       </View>
     );
   }
@@ -91,23 +86,23 @@ export default function PublicPetProfile() {
   if (!pet) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <Stack.Screen options={{ title: 'Error' }} />
+        <Stack.Screen options={{ title: t('common.error') }} />
         <View style={styles.container}>
           <Ionicons name="alert-circle-outline" size={60} color="#FF3B30" />
-          <Text style={styles.title}>Pet Not Found</Text>
+          <Text style={styles.title}>{t('public_profile.not_found_title')}</Text>
           <Text style={styles.subtitle}>
-            This Pet ID is invalid or the pet may have been removed.
+            {t('public_profile.not_found_desc')}
           </Text>
         </View>
       </SafeAreaView>
     );
   }
 
-  const displayEspecie = pet.especie === 'Gato' ? 'Cat' : 'Dog';
+  const displayEspecie = pet.especie === 'Cat' ? t('pets.create.cat') : t('pets.create.dog');
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <Stack.Screen options={{ title: `Profile: ${pet.nombre}` }} />
+      <Stack.Screen options={{ title: `${t('profile.title')}: ${pet.nombre}` }} />
       <ScrollView style={styles.container}>
         <View style={styles.avatarContainer}>
           <View
@@ -122,37 +117,37 @@ export default function PublicPetProfile() {
             )}
           </View>
         </View>
-        <Text style={styles.title}>I'm {pet.nombre}!</Text>
+        <Text style={styles.title}>{t('public_profile.intro', { name: pet.nombre })}</Text>
         <Text style={styles.subtitle}>
-          I'm a lost {displayEspecie}. Please contact my owner.
+          {t('public_profile.lost_desc', { species: displayEspecie })}
         </Text>
 
         {/* --- Información de Contacto --- */}
         {owner?.emergency_contact_name || owner?.emergency_contact_phone ? (
           <View style={styles.contactCard}>
-            <Text style={styles.contactTitle}>Owner Contact Info</Text>
+            <Text style={styles.contactTitle}>{t('public_profile.contact_info')}</Text>
             {owner.emergency_contact_name && (
               <Text style={styles.contactInfo}>
-                Name: {owner.emergency_contact_name}
+                {t('public_profile.contact_name')}: {owner.emergency_contact_name}
               </Text>
             )}
             {owner.emergency_contact_phone && (
               <Text style={styles.contactInfo}>
-                Phone: {owner.emergency_contact_phone}
+                {t('public_profile.contact_phone')}: {owner.emergency_contact_phone}
               </Text>
             )}
             <Pressable
               style={[styles.callButton, { backgroundColor: tintColor }]}
               onPress={handleCall}>
               <Ionicons name="call" size={20} color="white" />
-              <Text style={styles.callButtonText}>Call Owner</Text>
+              <Text style={styles.callButtonText}>{t('public_profile.call_owner')}</Text>
             </Pressable>
           </View>
         ) : (
           <View style={styles.contactCard}>
-            <Text style={styles.contactTitle}>Owner Contact Info</Text>
+            <Text style={styles.contactTitle}>{t('public_profile.contact_info')}</Text>
             <Text style={styles.contactInfo}>
-              The owner has not provided public emergency contact information.
+              {t('public_profile.no_info')}
             </Text>
           </View>
         )}

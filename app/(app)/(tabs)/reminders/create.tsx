@@ -1,12 +1,15 @@
+import ModernAlert from '@/components/ModernAlert';
 import Colors from '@/constants/Colors';
+import { database, Pet } from '@/lib/database';
 import { scheduleReminderNotification } from '@/lib/notifications';
-import { supabase } from '@/lib/supabase';
+import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,20 +17,12 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  View,
-  useColorScheme,
+  View
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type Pet = {
-  id: string;
-  nombre: string;
-};
-
-// --- Tipos en Inglés ---
 type RecurrenceUnit = 'hours' | 'days' | 'weeks' | 'years';
 
-// --- Constantes en Inglés ---
 const CATEGORIES_EN = [
   'Medical',
   'Vet Visits',
@@ -38,17 +33,17 @@ const CATEGORIES_EN = [
   'Other',
 ];
 
-const SUBCATEGORIES_EN = ['Other']; // Por ahora, solo 'Other'
+const SUBCATEGORIES_EN = ['Other'];
 
 const RECURRENCE_UNITS_EN: { label: string; value: RecurrenceUnit }[] = [
-  { label: 'Hours', value: 'hours' },
-  { label: 'Days', value: 'days' },
-  { label: 'Weeks', value: 'weeks' },
-  { label: 'Years', value: 'years' },
+  { label: 'hours', value: 'hours' },
+  { label: 'days', value: 'days' },
+  { label: 'weeks', value: 'weeks' },
+  { label: 'years', value: 'years' },
 ];
 
 export default function CreateReminderScreen() {
-  // --- Estados del formulario ---
+  const { t } = useTranslation();
   const [category, setCategory] = useState(CATEGORIES_EN[0]);
   const [subcategory, setSubcategory] = useState(SUBCATEGORIES_EN[0]);
   const [title, setTitle] = useState('');
@@ -57,30 +52,40 @@ export default function CreateReminderScreen() {
   const [petId, setPetId] = useState('');
   const [pets, setPets] = useState<Pet[]>([]);
 
-  // --- Estados de tiempo ---
   const [date, setDate] = useState(new Date());
   const [time, setTime] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
 
-  // --- Estados de 'one-time' ---
   const [notifyBefore, setNotifyBefore] = useState('15');
 
-  // --- Estados de 'recurring' ---
   const [endDate, setEndDate] = useState(
-    new Date(Date.now() + 3600 * 1000 * 24 * 30) // Default a 30 días
+    new Date(Date.now() + 3600 * 1000 * 24 * 30)
   );
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [recurrenceInterval, setRecurrenceInterval] = useState('1');
   const [recurrenceUnit, setRecurrenceUnit] =
     useState<RecurrenceUnit>('days');
+  const [alertConfig, setAlertConfig] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'info';
+    onClose?: () => void;
+  }>({
+    visible: false,
+    title: '',
+    message: '',
+    type: 'success',
+  });
 
-  const colorScheme = useColorScheme() ?? 'light';
+  const insets = useSafeAreaInsets();
+  const colorScheme = 'light';
   const styles = getStyles(colorScheme);
-  const placeholderColor = Colors[colorScheme].icon;
-  const pickerColor = Colors[colorScheme].text;
+  const tintColor = Colors.light.tint;
+  const placeholderColor = '#8E8E93';
+  const pickerColor = '#1A1A1A';
 
-  // --- NUEVO: Helper para saber si la fecha seleccionada es hoy ---
   const isSelectedDateToday = () => {
     const today = new Date();
     return (
@@ -90,38 +95,34 @@ export default function CreateReminderScreen() {
     );
   };
 
-  // Cargar mascotas al iniciar
   useEffect(() => {
     (async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return;
-
-      const { data, error } = await supabase
-        .from('pets')
-        .select('id, nombre')
-        .eq('user_id', user.id);
-
-      if (error) {
-        Alert.alert('Error', 'Failed to load pets.'); // en inglés
-      } else if (data) {
+      try {
+        const data = await database.getPets();
         setPets(data);
         if (data.length > 0) {
-          setPetId(data[0].id); // Seleccionar el primero por defecto
+          setPetId(data[0].id);
         }
+      } catch (error) {
+        setAlertConfig({
+          visible: true,
+          title: t('common.error'),
+          message: t('common.error_load'),
+          type: 'error',
+        });
       }
     })();
   }, []);
 
-  // --- Lógica de guardado actualizada ---
   const handleSave = async () => {
     const reminderTitle = title.trim();
     if (!reminderTitle || !petId) {
-      Alert.alert(
-        'Missing Information',
-        'Please fill in Category, Title, and Pet.'
-      );
+      setAlertConfig({
+        visible: true,
+        title: t('common.missing_info'),
+        message: t('reminders.validation_msg'),
+        type: 'error',
+      });
       return;
     }
 
@@ -133,23 +134,21 @@ export default function CreateReminderScreen() {
       time.getMinutes()
     );
 
-    // --- CAMBIO: Validación de fecha pasada mejorada ---
     if (combined < new Date()) {
-      Alert.alert(
-        'Invalid Date',
-        'Start date and time must be in the future.' // Mensaje en inglés
-      );
+      setAlertConfig({
+        visible: true,
+        title: t('reminders.invalid_date'),
+        message: t('reminders.past_date_msg'),
+        type: 'error',
+      });
       return;
     }
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
+    const profile = await database.getProfile();
+    if (!profile) return;
 
-    // Construir el objeto del recordatorio
     const newReminder: any = {
-      user_id: user.id,
+      user_id: profile.id,
       category: category,
       subcategory: category !== 'Other' ? subcategory : null,
       title: reminderTitle,
@@ -157,48 +156,54 @@ export default function CreateReminderScreen() {
       type: type,
       pet_id: petId,
       start_datetime: combined.toISOString(),
-      status: 'pending', // Siempre 'pending' al crear
+      status: 'pending',
     };
 
     if (type === 'one-time') {
       const notifyMinutes = parseInt(notifyBefore, 10);
       if (isNaN(notifyMinutes) || notifyMinutes < 1 || notifyMinutes > 59) {
-        Alert.alert(
-          'Invalid Input',
-          'Notify before must be a number between 1 and 59.'
-        );
+        setAlertConfig({
+          visible: true,
+          title: t('common.invalid_input'),
+          message: t('reminders.notify_error'),
+          type: 'error',
+        });
         return;
       }
       newReminder.notify_before_minutes = notifyMinutes;
 
-      // --- NUEVA VALIDACIÓN ---
-      // Verificar que la HORA DE NOTIFICACIÓN (no la hora del evento) sea en el futuro.
       const notificationTime = new Date(
         combined.getTime() - notifyMinutes * 60000
       );
       if (notificationTime < new Date()) {
-        Alert.alert(
-          'Invalid Notification Time',
-          'The notification time (event time minus "notify before") is in the past. Please choose a later event time or fewer minutes before.'
-        );
+        setAlertConfig({
+          visible: true,
+          title: t('reminders.invalid_notification_time'),
+          message: t('reminders.notification_past_error'),
+          type: 'error',
+        });
         return;
       }
     }
 
     if (type === 'recurring') {
       if (endDate <= combined) {
-        Alert.alert(
-          'Invalid End Date',
-          'End date must be after the start date.'
-        );
+        setAlertConfig({
+          visible: true,
+          title: t('reminders.invalid_end_date'),
+          message: t('reminders.end_date_error'),
+          type: 'error',
+        });
         return;
       }
       const interval = parseInt(recurrenceInterval, 10);
       if (isNaN(interval) || interval < 1) {
-        Alert.alert(
-          'Invalid Input',
-          'Recurrence interval must be at least 1.'
-        );
+        setAlertConfig({
+          visible: true,
+          title: t('common.invalid_input'),
+          message: t('reminders.interval_error'),
+          type: 'error',
+        });
         return;
       }
       newReminder.end_datetime = endDate.toISOString();
@@ -206,52 +211,73 @@ export default function CreateReminderScreen() {
       newReminder.recurrence_type = recurrenceUnit;
     }
 
-    // Insertar en Supabase
-    const { data, error } = await supabase
-      .from('reminders')
-      .insert([newReminder])
-      .select()
-      .single();
-
-    if (error) {
-      Alert.alert('Error', error.message);
-    } else if (data) {
-      // Programar la notificación
+    try {
+      const data = await database.saveReminder(newReminder);
       const petName = pets.find((p) => p.id === petId)?.nombre || 'your pet';
-      const notificationId = await scheduleReminderNotification(data, petName);
+      const notificationId = await scheduleReminderNotification(data as any, petName);
 
-      // Actualizar el recordatorio con el ID de la notificación
       if (notificationId) {
-        await supabase
-          .from('reminders')
-          .update({ notification_id: notificationId })
-          .eq('id', data.id);
+        await database.saveReminder({
+          ...data,
+          notification_id: notificationId,
+        } as any);
       }
 
-      Alert.alert('Success', 'Reminder created successfully.');
-      router.replace('/(app)/(tabs)/reminders');
+      setAlertConfig({
+        visible: true,
+        title: t('common.success'),
+        message: t('reminders.create_success'),
+        type: 'success',
+        onClose: () => router.replace('/(app)/(tabs)/reminders'),
+      });
+    } catch (error: any) {
+      setAlertConfig({
+        visible: true,
+        title: t('common.error'),
+        message: error.message,
+        type: 'error',
+      });
     }
   };
 
+  const getCategoryLabel = (cat: string) => {
+    // Simple mapping or fallback
+    const key = 'reminders.categories.' + cat.toLowerCase().replace(' ', '_');
+    // If translation exists it returns it, else checks fallback. 
+    // i18next usually returns key if missing, so we should be careful.
+    // But we can just use defaults matching English.
+    return t(key, cat);
+  };
+
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.mainContainer}>
+      <View style={[styles.header, { height: 100 + insets.top }]}>
+        <LinearGradient
+          colors={[tintColor, '#2E8B57']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.headerBg}
+        />
+        <View style={[styles.headerContent, { paddingTop: insets.top + 10 }]}>
+          <Pressable onPress={() => router.back()} style={styles.backButton}>
+            <Ionicons name="chevron-back" size={28} color="white" />
+          </Pressable>
+          <Text style={styles.headerTitle}>{t('reminders.create_title')}</Text>
+          <View style={{ width: 28 }} />
+        </View>
+      </View>
+
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'} // --- CAMBIO: Corregido a 'height' para Android
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
           style={styles.container}
-          keyboardShouldPersistTaps="handled" // --- CAMBIO: Añadido
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
         >
-          <Pressable
-            style={styles.backButtonTop}
-            onPress={() => router.replace('/(app)/(tabs)/reminders')}>
-            <Text style={styles.backButtonText}>← Back</Text>
-          </Pressable>
 
-          <Text style={styles.title}>Create New Reminder</Text>
-
-          <Text style={styles.label}>Category *</Text>
+          <Text style={styles.label}>{t('reminders.category_label', 'Category *')}</Text>
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={category}
@@ -259,15 +285,14 @@ export default function CreateReminderScreen() {
               style={styles.picker}
               dropdownIconColor={pickerColor}>
               {CATEGORIES_EN.map((cat) => (
-                <Picker.Item key={cat} label={cat} value={cat} />
+                <Picker.Item key={cat} label={getCategoryLabel(cat)} value={cat} />
               ))}
             </Picker>
           </View>
 
-          {/* --- Subcategoría Condicional --- */}
           {category !== 'Other' && (
             <>
-              <Text style={styles.label}>Subcategory *</Text>
+              <Text style={styles.label}>{t('reminders.subcategory_label', 'Subcategory *')}</Text>
               <View style={styles.pickerContainer}>
                 <Picker
                   selectedValue={subcategory}
@@ -277,48 +302,47 @@ export default function CreateReminderScreen() {
                   {SUBCATEGORIES_EN.map((subcat) => (
                     <Picker.Item key={subcat} label={subcat} value={subcat} />
                   ))}
-                  {/* Aquí se añadirán más subcategorías dinámicamente */}
                 </Picker>
               </View>
             </>
           )}
 
-          <Text style={styles.label}>Title *</Text>
+          <Text style={styles.label}>{t('reminders.title_label')} *</Text>
           <TextInput
             style={styles.input}
-            placeholder="E.g., Give heart medicine"
+            placeholder={t('reminders.title_ph', 'E.g., Give heart medicine')}
             placeholderTextColor={placeholderColor}
             value={title}
             onChangeText={setTitle}
           />
 
-          <Text style={styles.label}>Pet *</Text>
+          <Text style={styles.label}>{t('reminders.pet_label')} *</Text>
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={petId}
               onValueChange={(val) => setPetId(val)}
               style={styles.picker}
               dropdownIconColor={pickerColor}>
-              <Picker.Item label="Select a pet" value="" />
+              <Picker.Item label={t('reminders.select_pet', 'Select a pet')} value="" />
               {pets.map((p) => (
                 <Picker.Item key={p.id} label={p.nombre} value={p.id} />
               ))}
             </Picker>
           </View>
 
-          <Text style={styles.label}>Type *</Text>
+          <Text style={styles.label}>{t('reminders.type_label', 'Type *')}</Text>
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={type}
               onValueChange={(val) => setType(val as 'one-time' | 'recurring')}
               style={styles.picker}
               dropdownIconColor={pickerColor}>
-              <Picker.Item label="One-Time Event" value="one-time" />
-              <Picker.Item label="Recurring" value="recurring" />
+              <Picker.Item label={t('reminders.types.one-time')} value="one-time" />
+              <Picker.Item label={t('reminders.types.recurring', 'Recurring')} value="recurring" />
             </Picker>
           </View>
 
-          <Text style={styles.label}>Start Date *</Text>
+          <Text style={styles.label}>{t('reminders.date_time')} *</Text>
           <Pressable
             style={styles.input}
             onPress={() => setShowDatePicker(true)}>
@@ -326,41 +350,37 @@ export default function CreateReminderScreen() {
           </Pressable>
           {showDatePicker && (
             <DateTimePicker
-            value={date}
-            mode="date"
-            display="default"
-            minimumDate={new Date()} // Esto ya estaba y es correcto
-            onChange={(event, selectedDate) => {
-              setShowDatePicker(false);
-              if (selectedDate) {
-                setDate(selectedDate);
+              value={date}
+              mode="date"
+              display="default"
+              minimumDate={new Date()}
+              onChange={(event, selectedDate) => {
+                setShowDatePicker(false);
+                if (selectedDate) {
+                  setDate(selectedDate);
+                  const today = new Date();
+                  const isNewDateToday =
+                    selectedDate.getDate() === today.getDate() &&
+                    selectedDate.getMonth() === today.getMonth() &&
+                    selectedDate.getFullYear() === today.getFullYear();
 
-                // --- NUEVA LÓGICA ---
-                // Si el usuario elige hoy y la hora guardada ya pasó,
-                // reseteamos la hora a la hora actual.
-                const today = new Date();
-                const isNewDateToday =
-                  selectedDate.getDate() === today.getDate() &&
-                  selectedDate.getMonth() === today.getMonth() &&
-                  selectedDate.getFullYear() === today.getFullYear();
+                  const newCombinedDateTime = new Date(
+                    selectedDate.getFullYear(),
+                    selectedDate.getMonth(),
+                    selectedDate.getDate(),
+                    time.getHours(),
+                    time.getMinutes()
+                  );
 
-                const newCombinedDateTime = new Date(
-                  selectedDate.getFullYear(),
-                  selectedDate.getMonth(),
-                  selectedDate.getDate(),
-                  time.getHours(), // Usamos la hora actual en el estado 'time'
-                  time.getMinutes()
-                );
-
-                if (isNewDateToday && newCombinedDateTime < today) {
-                  setTime(today); // Resetea la hora a "ahora"
+                  if (isNewDateToday && newCombinedDateTime < today) {
+                    setTime(today);
+                  }
                 }
-              }
-            }}
-          />
-        )}
+              }}
+            />
+          )}
 
-          <Text style={styles.label}>Start Time *</Text>
+          <Text style={styles.label}>{t('reminders.start_time')} *</Text>
           <Pressable
             style={styles.input}
             onPress={() => setShowTimePicker(true)}>
@@ -373,34 +393,33 @@ export default function CreateReminderScreen() {
           </Pressable>
           {showTimePicker && (
             <DateTimePicker
-            value={time}
-            mode="time"
-            display="default"
-            // --- CAMBIO: Corregido de 'minimumTime' a 'minimumDate' ---
-            minimumDate={isSelectedDateToday() ? new Date() : undefined}
-            onChange={(event, selectedTime) => {
-              setShowTimePicker(false);
-              if (selectedTime) {
-                // Forzar a la hora actual si seleccionan un tiempo pasado hoy
-                const now = new Date();
-                if (isSelectedDateToday() && selectedTime < now) {
-                  setTime(now);
-                  Alert.alert(
-                    'Invalid Time',
-                    'Cannot select a time in the past for today. Setting to current time.'
-                  );
-                } else {
-                  setTime(selectedTime);
+              value={time}
+              mode="time"
+              display="default"
+              minimumDate={isSelectedDateToday() ? new Date() : undefined}
+              onChange={(event, selectedTime) => {
+                setShowTimePicker(false);
+                if (selectedTime) {
+                  const now = new Date();
+                  if (isSelectedDateToday() && selectedTime < now) {
+                    setTime(now);
+                    setAlertConfig({
+                      visible: true,
+                      title: t('common.error'),
+                      message: t('reminders.time_past_error'),
+                      type: 'error',
+                    });
+                  } else {
+                    setTime(selectedTime);
+                  }
                 }
-              }
-            }}
-          />
-        )}
+              }}
+            />
+          )}
 
-          {/* --- Lógica de UI para 'one-time' --- */}
           {type === 'one-time' && (
             <>
-              <Text style={styles.label}>Notify Before (1-59 minutes)</Text>
+              <Text style={styles.label}>{t('reminders.notify_before', 'Notify Before (minutes)')}</Text>
               <TextInput
                 style={styles.input}
                 value={notifyBefore}
@@ -412,10 +431,9 @@ export default function CreateReminderScreen() {
             </>
           )}
 
-          {/* --- Lógica de UI para 'recurring' --- */}
           {type === 'recurring' && (
             <>
-              <Text style={styles.label}>Repeat Every *</Text>
+              <Text style={styles.label}>{t('reminders.repeat')}</Text>
               <View style={styles.repeatRow}>
                 <TextInput
                   style={[styles.input, styles.repeatInput]}
@@ -438,7 +456,7 @@ export default function CreateReminderScreen() {
                     {RECURRENCE_UNITS_EN.map((unit) => (
                       <Picker.Item
                         key={unit.value}
-                        label={unit.label}
+                        label={t('reminders.units.' + unit.value, unit.label)}
                         value={unit.value}
                       />
                     ))}
@@ -446,7 +464,7 @@ export default function CreateReminderScreen() {
                 </View>
               </View>
 
-              <Text style={styles.label}>End Date *</Text>
+              <Text style={styles.label}>{t('reminders.end_date', 'End Date *')}</Text>
               <Pressable
                 style={styles.input}
                 onPress={() => setShowEndDatePicker(true)}>
@@ -457,7 +475,7 @@ export default function CreateReminderScreen() {
                   value={endDate}
                   mode="date"
                   display="default"
-                  minimumDate={date} // No puede terminar antes de empezar
+                  minimumDate={date}
                   onChange={(event, selectedDate) => {
                     setShowEndDatePicker(false);
                     if (selectedDate) setEndDate(selectedDate);
@@ -467,10 +485,10 @@ export default function CreateReminderScreen() {
             </>
           )}
 
-          <Text style={styles.label}>Notes (for notification)</Text>
+          <Text style={styles.label}>{t('reminders.notes')}</Text>
           <TextInput
             style={[styles.input, { height: 80 }]}
-            placeholder="E.g., 'give 1 pill with food'"
+            placeholder={t('reminders.notes_ph', "E.g., 'give 1 pill with food'")}
             placeholderTextColor={placeholderColor}
             value={notes}
             onChangeText={setNotes}
@@ -478,75 +496,105 @@ export default function CreateReminderScreen() {
           />
 
           <Pressable style={styles.button} onPress={handleSave}>
-            <Text style={styles.buttonText}>Save Reminder</Text>
+            <Text style={styles.buttonText}>{t('reminders.save')}</Text>
           </Pressable>
+
+          {/* Spacer for floating tab bar */}
+          <View style={{ height: 130 }} />
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+
+      <ModernAlert
+        visible={alertConfig.visible}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+        onClose={() => {
+          if (alertConfig.onClose) {
+            alertConfig.onClose();
+          }
+          setAlertConfig((prev) => ({ ...prev, visible: false }));
+        }}
+      />
+    </View>
   );
 }
 
 // --- Estilos (sin cambios en los nombres) ---
 const getStyles = (theme: 'light' | 'dark') =>
   StyleSheet.create({
-    safeArea: {
+    mainContainer: {
       flex: 1,
-      backgroundColor: Colors[theme].background,
+      backgroundColor: '#F8F9FA',
+    },
+    header: {
+      justifyContent: 'center',
+    },
+    headerBg: {
+      ...StyleSheet.absoluteFillObject,
+      borderBottomLeftRadius: 30,
+      borderBottomRightRadius: 30,
+    },
+    headerContent: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 20,
+    },
+    headerTitle: {
+      fontSize: 22,
+      fontWeight: 'bold',
+      color: 'white',
+    },
+    backButton: {
+      padding: 5,
     },
     container: {
       flex: 1,
-      backgroundColor: Colors[theme].background,
-      padding: 20,
     },
-    backButtonTop: {
-      marginBottom: 10,
-      alignSelf: 'flex-start',
-    },
-    backButtonText: {
-      color: Colors[theme].tint,
-      fontSize: 16,
-      fontWeight: 'bold',
-    },
-    title: {
-      fontSize: 24,
-      fontWeight: 'bold',
-      color: Colors[theme].text,
-      marginBottom: 20,
-      textAlign: 'center',
+    scrollContent: {
+      padding: 25,
     },
     label: {
       fontSize: 16,
-      marginBottom: 5,
-      marginTop: 10,
-      color: Colors[theme].text,
+      fontWeight: '600',
+      marginBottom: 8,
+      marginTop: 15,
+      color: '#444',
     },
     input: {
-      borderWidth: 1,
-      borderColor: Colors[theme].border,
-      backgroundColor: Colors[theme].card,
-      borderRadius: 8,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
+      backgroundColor: 'white',
+      borderRadius: 18,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
       fontSize: 16,
-      color: Colors[theme].text,
-      marginBottom: 12,
+      color: '#1A1A1A',
+      marginBottom: 15,
+      borderWidth: 1,
+      borderColor: 'rgba(0,0,0,0.05)',
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.02,
+      shadowRadius: 5,
+      elevation: 1,
+      minHeight: 55,
       justifyContent: 'center',
-      minHeight: 50,
     },
     dateText: {
-      color: Colors[theme].text,
+      color: '#1A1A1A',
       fontSize: 16,
     },
     pickerContainer: {
+      backgroundColor: 'white',
+      borderRadius: 18,
+      marginBottom: 15,
       borderWidth: 1,
-      borderColor: Colors[theme].border,
-      backgroundColor: Colors[theme].card,
-      borderRadius: 8,
-      marginBottom: 12,
+      borderColor: 'rgba(0,0,0,0.05)',
+      overflow: 'hidden',
     },
     picker: {
-      color: Colors[theme].text,
-      height: 50,
+      color: '#1A1A1A',
+      height: 55,
     },
     repeatRow: {
       flexDirection: 'row',
@@ -556,18 +604,23 @@ const getStyles = (theme: 'light' | 'dark') =>
     repeatInput: {
       flex: 0.4,
       textAlign: 'center',
+      marginBottom: 0,
     },
     button: {
-      backgroundColor: Colors[theme].tint,
-      borderRadius: 8,
-      paddingVertical: 12,
+      backgroundColor: Colors.light.tint,
+      borderRadius: 20,
+      paddingVertical: 18,
       alignItems: 'center',
-      marginTop: 15,
-      marginBottom: 40,
+      marginTop: 30,
+      shadowColor: Colors.light.tint,
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.2,
+      shadowRadius: 15,
+      elevation: 5,
     },
     buttonText: {
       color: 'white',
       fontWeight: 'bold',
-      fontSize: 16,
+      fontSize: 18,
     },
   });

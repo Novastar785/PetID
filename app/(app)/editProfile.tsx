@@ -1,16 +1,16 @@
 import { Text, View } from '@/components/Themed';
 import Colors from '@/constants/Colors';
-import { supabase } from '@/lib/supabase';
-import { decode } from 'base64-arraybuffer';
+import { database } from '@/lib/database';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   Image,
-  KeyboardAvoidingView, // --- CAMBIO: Importado
+  KeyboardAvoidingView,
   LogBox,
-  Platform, // --- CAMBIO: Importado
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -38,6 +38,7 @@ type Profile = {
 };
 
 export default function EditProfileScreen() {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -62,32 +63,19 @@ export default function EditProfileScreen() {
     async function fetchProfileAndPermissions() {
       setLoading(true);
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        Alert.alert('Error', 'No user session found.');
-        return;
-      }
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single();
-
-      if (error && error.code !== 'PGRST116') {
-        Alert.alert('Error', 'Failed to load profile.');
-      } else if (data) {
+      const data = await database.getProfile();
+      if (data) {
         setName(data.name || '');
-        setLastName(data.last_name || '');
-        setPhone(data.phone_number || '');
-        setContactEmail(data.contact_email || '');
-        setAddress(data.street_address || '');
-        setCity(data.city || '');
-        setState(data.state || '');
-        setZip(data.zip_code || '');
-        setEmergencyName(data.emergency_contact_name || '');
-        setEmergencyPhone(data.emergency_contact_phone || '');
+        const profileData = data as any;
+        setLastName(profileData.last_name || '');
+        setPhone(profileData.phone_number || '');
+        setContactEmail(profileData.contact_email || '');
+        setAddress(profileData.street_address || '');
+        setCity(profileData.city || '');
+        setState(profileData.state || '');
+        setZip(profileData.zip_code || '');
+        setEmergencyName(profileData.emergency_contact_name || '');
+        setEmergencyPhone(profileData.emergency_contact_phone || '');
         setAvatarUrl(data.foto_url);
       }
       setLoading(false);
@@ -99,8 +87,8 @@ export default function EditProfileScreen() {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
       Alert.alert(
-        'Permission Denied',
-        'We need access to your photos to update your avatar.'
+        t('common.error'),
+        t('profile.avatar_permission')
       );
       return;
     }
@@ -119,68 +107,35 @@ export default function EditProfileScreen() {
   };
 
   async function handleUpdateProfile() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
+    const currentProfile = await database.getProfile();
+    if (!currentProfile) return;
 
     let newAvatarUrl = avatarUrl;
 
     if (localImage) {
-      try {
-        const fileExt = localImage.uri.split('.').pop();
-        const fileName = `${user.id}.${fileExt}`;
-        const base64 = localImage.base64;
-
-        if (!base64) {
-          throw new Error('Could not get base64 data from image');
-        }
-
-        const decodedData = decode(base64);
-
-        const { data, error: uploadError } = await supabase.storage
-          .from('avatars')
-          .upload(fileName, decodedData, {
-            contentType: localImage.mimeType ?? 'image/jpeg',
-            upsert: true,
-          });
-
-        if (uploadError) {
-          throw uploadError;
-        }
-
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from('avatars').getPublicUrl(fileName);
-
-        newAvatarUrl = `${publicUrl}?t=${new Date().getTime()}`;
-      } catch (error: any) {
-        Alert.alert('Upload Failed', error.message);
-        return;
-      }
+      newAvatarUrl = localImage.uri;
     }
 
-    const { error } = await supabase.from('profiles').upsert({
-      id: user.id,
-      name: name || null,
-      last_name: lastName || null,
-      phone_number: phone || null,
-      contact_email: contactEmail || null,
-      street_address: address || null,
-      city: city || null,
-      state: state || null,
-      zip_code: zip || null,
-      emergency_contact_name: emergencyName || null,
-      emergency_contact_phone: emergencyPhone || null,
-      updated_at: new Date(),
-      foto_url: newAvatarUrl,
-    });
+    try {
+      await database.saveProfile({
+        ...currentProfile,
+        name: name || '',
+        last_name: lastName || null,
+        phone_number: phone || null,
+        contact_email: contactEmail || null,
+        street_address: address || null,
+        city: city || null,
+        state: state || null,
+        zip_code: zip || null,
+        emergency_contact_name: emergencyName || null,
+        emergency_contact_phone: emergencyPhone || null,
+        foto_url: newAvatarUrl,
+      } as any);
 
-    if (error) {
-      Alert.alert('Error updating profile', error.message);
-    } else {
-      Alert.alert('Success!', 'Profile updated successfully.');
+      Alert.alert(t('common.success'), t('profile.update_success'));
       router.back();
+    } catch (error: any) {
+      Alert.alert(t('common.error'), error.message);
     }
   }
 
@@ -190,7 +145,7 @@ export default function EditProfileScreen() {
         style={{ flex: 1, backgroundColor: tintColor }}
         edges={['bottom']}>
         <View style={styles.container}>
-          <Text style={styles.title}>Loading Profile...</Text>
+          <Text style={styles.title}>{t('common.loading')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -198,9 +153,8 @@ export default function EditProfileScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: tintColor }}
+      style={{ flex: 1, backgroundColor: Colors[colorScheme].background }}
       edges={['bottom']}>
-      {/* --- CAMBIO: Envolvemos el ScrollView --- */}
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -230,21 +184,21 @@ export default function EditProfileScreen() {
           </View>
 
           {/* --- Formulario --- */}
-          <Text style={styles.label}>Name</Text>
+          <Text style={styles.label}>{t('profile.edit.first_name')}</Text>
           <TextInput
             style={styles.input}
             value={name}
             onChangeText={setName}
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>Last Name</Text>
+          <Text style={styles.label}>{t('profile.edit.last_name')}</Text>
           <TextInput
             style={styles.input}
             value={lastName}
             onChangeText={setLastName}
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>Phone Number</Text>
+          <Text style={styles.label}>{t('profile.edit.phone')}</Text>
           <TextInput
             style={styles.input}
             value={phone}
@@ -252,7 +206,7 @@ export default function EditProfileScreen() {
             keyboardType="phone-pad"
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>Contact Email</Text>
+          <Text style={styles.label}>{t('profile.edit.email')}</Text>
           <TextInput
             style={styles.input}
             value={contactEmail}
@@ -260,28 +214,28 @@ export default function EditProfileScreen() {
             keyboardType="email-address"
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>Street Address</Text>
+          <Text style={styles.label}>{t('profile.edit.address')}</Text>
           <TextInput
             style={styles.input}
             value={address}
             onChangeText={setAddress}
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>City</Text>
+          <Text style={styles.label}>{t('profile.edit.city')}</Text>
           <TextInput
             style={styles.input}
             value={city}
             onChangeText={setCity}
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>State</Text>
+          <Text style={styles.label}>{t('profile.edit.state')}</Text>
           <TextInput
             style={styles.input}
             value={state}
             onChangeText={setState}
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>Zip Code</Text>
+          <Text style={styles.label}>{t('profile.edit.zip')}</Text>
           <TextInput
             style={styles.input}
             value={zip}
@@ -289,14 +243,14 @@ export default function EditProfileScreen() {
             keyboardType="numeric"
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>Emergency Contact Name</Text>
+          <Text style={styles.label}>{t('profile.edit.emergency_contact')}</Text>
           <TextInput
             style={styles.input}
             value={emergencyName}
             onChangeText={setEmergencyName}
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>Emergency Contact Phone</Text>
+          <Text style={styles.label}>{t('profile.edit.emergency_phone')}</Text>
           <TextInput
             style={styles.input}
             value={emergencyPhone}
@@ -306,7 +260,7 @@ export default function EditProfileScreen() {
           />
 
           <Pressable style={styles.button} onPress={handleUpdateProfile}>
-            <Text style={styles.buttonText}>Save Changes</Text>
+            <Text style={styles.buttonText}>{t('profile.edit.save')}</Text>
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>

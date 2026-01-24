@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 
 export default function LostPetLayout() {
   return (
-    <Stack>
+    <Stack screenOptions={{ headerShown: false }}>
       {/* La nueva pantalla de "lista" */}
       <Stack.Screen name="index" options={{ title: 'Select a Pet' }} />
       {/* La nueva pantalla de "plantilla de póster" */}

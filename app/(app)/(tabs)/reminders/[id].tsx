@@ -1,13 +1,15 @@
+import ModernAlert from '@/components/ModernAlert';
 import Colors from '@/constants/Colors';
+import { database } from '@/lib/database';
 import {
   cancelScheduledNotification,
   scheduleReminderNotification,
 } from '@/lib/notifications';
-import { supabase } from '@/lib/supabase';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -44,13 +46,14 @@ const CATEGORIES_EN = [
 const SUBCATEGORIES_EN = ['Other']; // Por ahora, solo 'Other'
 
 const RECURRENCE_UNITS_EN: { label: string; value: RecurrenceUnit }[] = [
-  { label: 'Hours', value: 'hours' },
-  { label: 'Days', value: 'days' },
-  { label: 'Weeks', value: 'weeks' },
-  { label: 'Years', value: 'years' },
+  { label: 'hours', value: 'hours' },
+  { label: 'days', value: 'days' },
+  { label: 'weeks', value: 'weeks' },
+  { label: 'years', value: 'years' },
 ];
 
 export default function ReminderDetailScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [reminder, setReminder] = useState<any>(null);
   const [pets, setPets] = useState<Pet[]>([]);
@@ -82,6 +85,18 @@ export default function ReminderDetailScreen() {
   const [recurrenceInterval, setRecurrenceInterval] = useState('1');
   const [recurrenceUnit, setRecurrenceUnit] =
     useState<RecurrenceUnit>('days');
+  const [alertConfig, setAlertConfig] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'info';
+    onClose?: () => void;
+  }>({
+    visible: false,
+    title: '',
+    message: '',
+    type: 'success',
+  });
 
   const colorScheme = useColorScheme() ?? 'light';
   const styles = getStyles(colorScheme);
@@ -98,61 +113,64 @@ export default function ReminderDetailScreen() {
     );
   };
 
-  // --- Lógica de carga actualizada ---
+  const getCategoryLabel = (cat: string) => {
+    const key = 'reminders.categories.' + cat.toLowerCase().replace(' ', '_');
+    return t(key, cat);
+  };
+
   useEffect(() => {
     (async () => {
       if (!id) return;
 
-      // 1. Cargar el recordatorio
-      const { data: reminderData, error } = await supabase
-        .from('reminders')
-        .select('*')
-        .eq('id', id)
-        .single();
+      try {
+        // 1. Cargar el recordatorio localmente
+        const allReminders = await database.getReminders();
+        const reminderData = allReminders.find((r) => r.id === id);
 
-      if (error) {
-        Alert.alert('Error', 'Could not load reminder.');
-        return;
-      }
+        if (!reminderData) {
+          setAlertConfig({
+            visible: true,
+            title: t('common.error'),
+            message: t('reminders.not_found'),
+            type: 'error',
+          });
+          return;
+        }
 
-      setReminder(reminderData);
-      setCategory(reminderData.category || CATEGORIES_EN[0]);
-      setSubcategory(reminderData.subcategory || SUBCATEGORIES_EN[0]);
-      setTitle(reminderData.title);
-      setNotes(reminderData.notes || '');
-      setType(reminderData.type);
-      setStatus(reminderData.status);
-      setPetId(reminderData.pet_id);
-      setDate(new Date(reminderData.start_datetime));
-      setTime(new Date(reminderData.start_datetime));
-      setOriginalNotificationId(reminderData.notification_id);
+        setReminder(reminderData);
+        setCategory(reminderData.category || CATEGORIES_EN[0]);
+        setSubcategory(reminderData.subcategory || SUBCATEGORIES_EN[0]);
+        setTitle(reminderData.title);
+        setNotes(reminderData.notes || '');
+        setType(reminderData.type as any);
+        setStatus(reminderData.status as any);
+        setPetId(reminderData.pet_id || '');
+        setDate(new Date(reminderData.start_datetime));
+        setTime(new Date(reminderData.start_datetime));
+        setOriginalNotificationId(reminderData.notification_id || null);
 
-      // Cargar campos específicos de tipo
-      if (reminderData.type === 'one-time') {
-        setNotifyBefore(String(reminderData.notify_before_minutes || '15'));
-      }
-      if (reminderData.type === 'recurring') {
-        setEndDate(new Date(reminderData.end_datetime || Date.now()));
-        setRecurrenceInterval(String(reminderData.recurrence_interval || '1'));
-        setRecurrenceUnit(reminderData.recurrence_type || 'days');
-      }
+        // Cargar campos específicos de tipo
+        if (reminderData.type === 'one-time') {
+          setNotifyBefore(String(reminderData.notify_before_minutes || '15'));
+        }
+        if (reminderData.type === 'recurring') {
+          setEndDate(new Date(reminderData.end_datetime || Date.now()));
+          setRecurrenceInterval(String(reminderData.recurrence_interval || '1'));
+          setRecurrenceUnit(reminderData.recurrence_type as any || 'days');
+        }
 
-      // 2. Cargar las mascotas del usuario
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return;
-
-      const { data: petsData } = await supabase
-        .from('pets')
-        .select('id, nombre')
-        .eq('user_id', user.id);
-
-      if (petsData) {
+        // 2. Cargar las mascotas locales
+        const petsData = await database.getPets();
         setPets(petsData);
-        // Encontrar el nombre de la mascota para el título
         const pet = petsData.find((p) => p.id === reminderData.pet_id);
         if (pet) setPetName(pet.nombre);
+      } catch (e) {
+        setAlertConfig({
+          visible: true,
+          title: t('common.error'),
+          message: t('common.error_load'),
+          type: 'error',
+        });
       }
     })();
   }, [id]);
@@ -161,10 +179,12 @@ export default function ReminderDetailScreen() {
   async function handleUpdateReminder() {
     const reminderTitle = title.trim();
     if (!reminderTitle || !petId) {
-      Alert.alert(
-        'Missing Information',
-        'Please fill in Category, Title, and Pet.'
-      );
+      setAlertConfig({
+        visible: true,
+        title: t('common.missing_info'),
+        message: t('reminders.validation_msg'),
+        type: 'error',
+      });
       return;
     }
 
@@ -178,10 +198,12 @@ export default function ReminderDetailScreen() {
 
     // --- CAMBIO: Validación de fecha pasada añadida ---
     if (combined < new Date() && status === 'pending') {
-      Alert.alert(
-        'Invalid Date',
-        'A pending reminder cannot be set to a time in the past.'
-      );
+      setAlertConfig({
+        visible: true,
+        title: t('reminders.invalid_date'),
+        message: t('reminders.past_date_msg'),
+        type: 'error',
+      });
       return;
     }
 
@@ -212,10 +234,12 @@ export default function ReminderDetailScreen() {
     if (type === 'one-time') {
       const notifyMinutes = parseInt(notifyBefore, 10);
       if (isNaN(notifyMinutes) || notifyMinutes < 1 || notifyMinutes > 59) {
-        Alert.alert(
-          'Invalid Input',
-          'Notify before must be a number between 1 and 59.'
-        );
+        setAlertConfig({
+          visible: true,
+          title: t('common.invalid_input'),
+          message: t('reminders.notify_error'),
+          type: 'error',
+        });
         return;
       }
       updated.notify_before_minutes = notifyMinutes;
@@ -227,10 +251,12 @@ export default function ReminderDetailScreen() {
           combined.getTime() - notifyMinutes * 60000
         );
         if (notificationTime < new Date()) {
-          Alert.alert(
-            'Invalid Notification Time',
-            'The notification time (event time minus "notify before") is in the past. Please choose a later event time or fewer minutes before.'
-          );
+          setAlertConfig({
+            visible: true,
+            title: t('reminders.invalid_notification_time'),
+            message: t('reminders.notification_past_error'),
+            type: 'error',
+          });
           return;
         }
       }
@@ -238,18 +264,22 @@ export default function ReminderDetailScreen() {
 
     if (type === 'recurring') {
       if (endDate <= combined) {
-        Alert.alert(
-          'Invalid End Date',
-          'End date must be after the start date.'
-        );
+        setAlertConfig({
+          visible: true,
+          title: t('reminders.invalid_end_date'),
+          message: t('reminders.end_date_error'),
+          type: 'error',
+        });
         return;
       }
       const interval = parseInt(recurrenceInterval, 10);
       if (isNaN(interval) || interval < 1) {
-        Alert.alert(
-          'Invalid Input',
-          'Recurrence interval must be at least 1.'
-        );
+        setAlertConfig({
+          visible: true,
+          title: t('common.invalid_input'),
+          message: t('reminders.interval_error'),
+          type: 'error',
+        });
         return;
       }
       updated.end_datetime = endDate.toISOString();
@@ -267,45 +297,58 @@ export default function ReminderDetailScreen() {
       }
     }
 
-    // Actualizar en Supabase
-    const { error } = await supabase
-      .from('reminders')
-      .update(updated)
-      .eq('id', id);
-
-    if (error) {
-      Alert.alert('Error', error.message);
-    } else {
-      Alert.alert('Success', 'Reminder updated successfully.');
-      router.replace('/(app)/(tabs)/reminders');
+    // Actualizar Localmente
+    try {
+      await database.saveReminder(updated);
+      setAlertConfig({
+        visible: true,
+        title: t('common.success'),
+        message: t('reminders.update_success'),
+        type: 'success',
+        onClose: () => router.replace('/(app)/(tabs)/reminders'),
+      });
+    } catch (error: any) {
+      setAlertConfig({
+        visible: true,
+        title: t('common.error'),
+        message: error.message,
+        type: 'error',
+      });
     }
   }
 
   // --- Lógica de borrado ---
   async function handleDeleteReminder() {
     Alert.alert(
-      'Confirm Deletion',
-      'Are you sure you want to delete this reminder?',
+      t('reminders.confirm_delete'),
+      t('reminders.delete_msg'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: async () => {
             // Cancelar notificación programada
             if (originalNotificationId) {
               await cancelScheduledNotification(originalNotificationId);
             }
-            // Borrar de la BD
-            const { error } = await supabase
-              .from('reminders')
-              .delete()
-              .eq('id', id);
-            if (error) {
-              Alert.alert('Error', error.message);
-            } else {
-              Alert.alert('Deleted', 'Reminder deleted.');
-              router.replace('/(app)/(tabs)/reminders');
+            // Borrar Localmente
+            try {
+              await database.deleteReminder(id);
+              setAlertConfig({
+                visible: true,
+                title: t('common.success'),
+                message: t('reminders.delete_success'),
+                type: 'success',
+                onClose: () => router.replace('/(app)/(tabs)/reminders'),
+              });
+            } catch (error: any) {
+              setAlertConfig({
+                visible: true,
+                title: t('common.error'),
+                message: error.message,
+                type: 'error',
+              });
             }
           },
         },
@@ -316,7 +359,7 @@ export default function ReminderDetailScreen() {
   if (!reminder) {
     return (
       <View style={styles.loaderContainer}>
-        <Text style={styles.title}>Loading...</Text>
+        <Text style={styles.title}>{t('common.loading')}</Text>
       </View>
     );
   }
@@ -334,19 +377,25 @@ export default function ReminderDetailScreen() {
           <Pressable
             style={styles.backButtonTop}
             onPress={() => router.replace('/(app)/(tabs)/reminders')}>
-            <Text style={styles.backButtonText}>← Back</Text>
+            <Text style={styles.backButtonText}>← {t('common.back')}</Text>
           </Pressable>
 
-          <Text style={styles.title}>Edit Reminder</Text>
+          <Text style={styles.title}>{t('reminders.edit_title')}</Text>
 
-          <Text style={styles.label}>Status</Text>
-          <TextInput
-            style={[styles.input, styles.readOnlyInput]}
-            value={status}
-            editable={false}
-          />
+          <Text style={styles.label}>{t('reminders.status_label', 'Status')} *</Text>
+          <View style={styles.pickerContainer}>
+            <Picker
+              selectedValue={status}
+              onValueChange={(val) => setStatus(val as any)}
+              style={styles.picker}
+              dropdownIconColor={pickerColor}>
+              <Picker.Item label={t('reminders.status.pending')} value="pending" />
+              <Picker.Item label={t('reminders.status.completed')} value="completed" />
+              <Picker.Item label={t('reminders.status.cancelled')} value="cancelled" />
+            </Picker>
+          </View>
 
-          <Text style={styles.label}>Category *</Text>
+          <Text style={styles.label}>{t('reminders.category_label')} *</Text>
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={category}
@@ -354,14 +403,14 @@ export default function ReminderDetailScreen() {
               style={styles.picker}
               dropdownIconColor={pickerColor}>
               {CATEGORIES_EN.map((cat) => (
-                <Picker.Item key={cat} label={cat} value={cat} />
+                <Picker.Item key={cat} label={getCategoryLabel(cat)} value={cat} />
               ))}
             </Picker>
           </View>
 
           {category !== 'Other' && (
             <>
-              <Text style={styles.label}>Subcategory *</Text>
+              <Text style={styles.label}>{t('reminders.subcategory_label')} *</Text>
               <View style={styles.pickerContainer}>
                 <Picker
                   selectedValue={subcategory}
@@ -369,49 +418,50 @@ export default function ReminderDetailScreen() {
                   style={styles.picker}
                   dropdownIconColor={pickerColor}>
                   {SUBCATEGORIES_EN.map((subcat) => (
-                    <Picker.Item key={subcat} label={subcat} value={subcat} />
+                    <Picker.Item key={subcat} label={t('reminders.categories.' + subcat.toLowerCase(), subcat)} value={subcat} />
                   ))}
                 </Picker>
               </View>
             </>
           )}
 
-          <Text style={styles.label}>Title *</Text>
+          <Text style={styles.label}>{t('reminders.title_label')} *</Text>
           <TextInput
             style={styles.input}
             value={title}
             onChangeText={setTitle}
-            placeholder="E.g., Give heart medicine"
+            placeholder={t('reminders.title_ph')}
             placeholderTextColor={placeholderColor}
           />
 
-          <Text style={styles.label}>Pet *</Text>
+          <Text style={styles.label}>{t('reminders.pet_label')} *</Text>
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={petId}
               onValueChange={(val) => setPetId(val)}
               style={styles.picker}
-              dropdownIconColor={pickerColor}>
-              <Picker.Item label="Select a pet" value="" />
+              dropdownIconColor={pickerColor}
+              itemStyle={{ fontSize: 16 }}>
+              <Picker.Item label={t('reminders.select_pet')} value="" />
               {pets.map((p) => (
                 <Picker.Item key={p.id} label={p.nombre} value={p.id} />
               ))}
             </Picker>
           </View>
 
-          <Text style={styles.label}>Type *</Text>
+          <Text style={styles.label}>{t('reminders.type_label')} *</Text>
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={type}
               onValueChange={(val) => setType(val as 'one-time' | 'recurring')}
               style={styles.picker}
               dropdownIconColor={pickerColor}>
-              <Picker.Item label="One-Time Event" value="one-time" />
-              <Picker.Item label="Recurring" value="recurring" />
+              <Picker.Item label={t('reminders.types.one-time')} value="one-time" />
+              <Picker.Item label={t('reminders.types.recurring')} value="recurring" />
             </Picker>
           </View>
 
-          <Text style={styles.label}>Start Date *</Text>
+          <Text style={styles.label}>{t('reminders.date_label')} *</Text>
           <Pressable
             style={styles.input}
             onPress={() => setShowDatePicker(true)}>
@@ -419,40 +469,40 @@ export default function ReminderDetailScreen() {
           </Pressable>
           {showDatePicker && (
             <DateTimePicker
-            value={date}
-            mode="date"
-            display="default"
-            // --- CAMBIO: minimumDate añadido ---
-            minimumDate={new Date()}
-            onChange={(event, selectedDate) => {
-              setShowDatePicker(false);
-              if (selectedDate) {
-                setDate(selectedDate);
+              value={date}
+              mode="date"
+              display="default"
+              // --- CAMBIO: minimumDate añadido ---
+              minimumDate={new Date()}
+              onChange={(event, selectedDate) => {
+                setShowDatePicker(false);
+                if (selectedDate) {
+                  setDate(selectedDate);
 
-                // --- NUEVA LÓGICA ---
-                const today = new Date();
-                const isNewDateToday =
-                  selectedDate.getDate() === today.getDate() &&
-                  selectedDate.getMonth() === today.getMonth() &&
-                  selectedDate.getFullYear() === today.getFullYear();
+                  // --- NUEVA LÓGICA ---
+                  const today = new Date();
+                  const isNewDateToday =
+                    selectedDate.getDate() === today.getDate() &&
+                    selectedDate.getMonth() === today.getMonth() &&
+                    selectedDate.getFullYear() === today.getFullYear();
 
-                const newCombinedDateTime = new Date(
-                  selectedDate.getFullYear(),
-                  selectedDate.getMonth(),
-                  selectedDate.getDate(),
-                  time.getHours(),
-                  time.getMinutes()
-                );
+                  const newCombinedDateTime = new Date(
+                    selectedDate.getFullYear(),
+                    selectedDate.getMonth(),
+                    selectedDate.getDate(),
+                    time.getHours(),
+                    time.getMinutes()
+                  );
 
-                if (isNewDateToday && newCombinedDateTime < today) {
-                  setTime(today); // Resetea la hora a "ahora"
+                  if (isNewDateToday && newCombinedDateTime < today) {
+                    setTime(today); // Resetea la hora a "ahora"
+                  }
                 }
-              }
-            }}
-          />
-        )}
+              }}
+            />
+          )}
 
-          <Text style={styles.label}>Start Time *</Text>
+          <Text style={styles.label}>{t('reminders.time_label')} *</Text>
           <Pressable
             style={styles.input}
             onPress={() => setShowTimePicker(true)}>
@@ -465,33 +515,35 @@ export default function ReminderDetailScreen() {
           </Pressable>
           {showTimePicker && (
             <DateTimePicker
-            value={time}
-            mode="time"
-            display="default"
-            // --- CAMBIO: Corregido de 'minimumTime' a 'minimumDate' ---
-            minimumDate={isSelectedDateToday() ? new Date() : undefined}
-            onChange={(event, selectedTime) => {
-              setShowTimePicker(false);
-              if (selectedTime) {
-                // Forzar a la hora actual si seleccionan un tiempo pasado hoy
-                const now = new Date();
-                if (isSelectedDateToday() && selectedTime < now) {
-                  setTime(now);
-                  Alert.alert(
-                    'Invalid Time',
-                    'Cannot select a time in the past for today. Setting to current time.'
-                  );
-                } else {
-                  setTime(selectedTime);
+              value={time}
+              mode="time"
+              display="default"
+              // --- CAMBIO: Corregido de 'minimumTime' a 'minimumDate' ---
+              minimumDate={isSelectedDateToday() ? new Date() : undefined}
+              onChange={(event, selectedTime) => {
+                setShowTimePicker(false);
+                if (selectedTime) {
+                  // Forzar a la hora actual si seleccionan un tiempo pasado hoy
+                  const now = new Date();
+                  if (isSelectedDateToday() && selectedTime < now) {
+                    setTime(now);
+                    setAlertConfig({
+                      visible: true,
+                      title: t('common.error'),
+                      message: t('reminders.time_past_error'),
+                      type: 'error',
+                    });
+                  } else {
+                    setTime(selectedTime);
+                  }
                 }
-              }
-            }}
-          />
-        )}
+              }}
+            />
+          )}
 
-        {type === 'one-time' && (
+          {type === 'one-time' && (
             <>
-              <Text style={styles.label}>Notify Before (1-59 minutes)</Text>
+              <Text style={styles.label}>{t('reminders.notify_before')}</Text>
               <TextInput
                 style={styles.input}
                 value={notifyBefore}
@@ -505,7 +557,7 @@ export default function ReminderDetailScreen() {
 
           {type === 'recurring' && (
             <>
-              <Text style={styles.label}>Repeat Every *</Text>
+              <Text style={styles.label}>{t('reminders.repeat')}</Text>
               <View style={styles.repeatRow}>
                 <TextInput
                   style={[styles.input, styles.repeatInput]}
@@ -528,7 +580,7 @@ export default function ReminderDetailScreen() {
                     {RECURRENCE_UNITS_EN.map((unit) => (
                       <Picker.Item
                         key={unit.value}
-                        label={unit.label}
+                        label={t('reminders.units.' + unit.value, unit.label)}
                         value={unit.value}
                       />
                     ))}
@@ -536,7 +588,7 @@ export default function ReminderDetailScreen() {
                 </View>
               </View>
 
-              <Text style={styles.label}>End Date *</Text>
+              <Text style={styles.label}>{t('reminders.end_date')} *</Text>
               <Pressable
                 style={styles.input}
                 onPress={() => setShowEndDatePicker(true)}>
@@ -557,25 +609,41 @@ export default function ReminderDetailScreen() {
             </>
           )}
 
-          <Text style={styles.label}>Notes</Text>
+          <Text style={styles.label}>{t('reminders.notes')}</Text>
           <TextInput
             style={[styles.input, { height: 80 }]}
             value={notes}
             onChangeText={setNotes}
             multiline
-            placeholder="E.g., 'give 1 pill with food'"
+            placeholder={t('reminders.notes_ph')}
             placeholderTextColor={placeholderColor}
           />
 
           <Pressable style={styles.button} onPress={handleUpdateReminder}>
-            <Text style={styles.buttonText}>Save Changes</Text>
+            <Text style={styles.buttonText}>{t('profile.edit.save')}</Text>
           </Pressable>
 
           <Pressable style={styles.deleteButton} onPress={handleDeleteReminder}>
-            <Text style={styles.buttonText}>Delete Reminder</Text>
+            <Text style={styles.buttonText}>{t('reminders.delete_reminder')}</Text>
           </Pressable>
+
+          {/* Spacer for floating tab bar */}
+          <View style={{ height: 100 }} />
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <ModernAlert
+        visible={alertConfig.visible}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+        onClose={() => {
+          if (alertConfig.onClose) {
+            alertConfig.onClose();
+          }
+          setAlertConfig((prev) => ({ ...prev, visible: false }));
+        }}
+      />
     </SafeAreaView>
   );
 }

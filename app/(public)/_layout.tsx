@@ -25,6 +25,19 @@ export default function PublicLayout() {
           title: 'Pet Profile',
         }}
       />
+      <Stack.Screen
+        name="welcome"
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="paywall"
+        options={{
+          headerShown: false,
+          presentation: 'modal',
+        }}
+      />
     </Stack>
   );
 }

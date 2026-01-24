@@ -1,14 +1,14 @@
 import { Text, View } from '@/components/Themed';
 import Colors from '@/constants/Colors'; // Importamos Colors
-import { supabase } from '@/lib/supabase';
+import { database } from '@/lib/database';
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
 import { NavigationProp } from '@react-navigation/native';
-import { decode } from 'base64-arraybuffer';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   Image,
@@ -39,6 +39,7 @@ export type MascotasStackParamList = {
 };
 
 export default function EditPetScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const navigation = useNavigation<NavigationProp<MascotasStackParamList>>();
 
@@ -69,27 +70,27 @@ export default function EditPetScreen() {
     if (!id) return;
     async function fetchPet() {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('pets')
-        .select('*')
-        .eq('id', id)
-        .single();
-
-      if (error) {
-        Alert.alert('Error', 'Could not load pet data.');
-      } else if (data) {
-        setNombre(data.nombre);
-        setEspecie(data.especie); // Se setea a 'Cat' o 'Dog'
-        setGenero(data.genero || undefined); // Se setea a 'Male' o 'Female'
-        setNumeroChip(data.numero_chip || '');
-        setNotas(data.notas || '');
-        if (data.fecha_nacimiento) {
-          setFechaTexto(data.fecha_nacimiento);
-          setFecha(new Date(data.fecha_nacimiento));
+      try {
+        const data = await database.getPetById(id as string);
+        if (data) {
+          setNombre(data.nombre);
+          setEspecie(data.especie as any);
+          setGenero(data.genero as any || undefined);
+          setNumeroChip(data.numero_chip || '');
+          setNotas(data.notas || '');
+          if (data.fecha_nacimiento) {
+            setFechaTexto(data.fecha_nacimiento);
+            setFecha(new Date(data.fecha_nacimiento));
+          }
+          setPetPhotoUrl(data.foto_url);
+        } else {
+          Alert.alert(t('common.error'), t('pets.profile.edit.not_found'));
         }
-        setPetPhotoUrl(data.foto_url);
+      } catch (e) {
+        Alert.alert(t('common.error'), t('pets.profile.edit.error_load'));
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
     fetchPet();
   }, [id]);
@@ -120,84 +121,47 @@ export default function EditPetScreen() {
   };
 
   async function handleUpdatePet() {
-    // ... (lógica sin cambios, alertas ya en inglés)
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-
     let updatedPhotoUrl = petPhotoUrl;
 
     if (localImage) {
-      try {
-        const fileExt = localImage.uri.split('.').pop();
-        const fileName = `${user.id}_${Date.now()}.${fileExt}`;
-        const base64 = localImage.base64;
-
-        if (!base64) throw new Error('Could not get base64 data from image');
-        const decodedData = decode(base64);
-
-        const { data, error: uploadError } = await supabase.storage
-          .from('pet-photos')
-          .upload(fileName, decodedData, {
-            contentType: localImage.mimeType ?? 'image/jpeg',
-            upsert: true,
-          });
-
-        if (uploadError) throw uploadError;
-
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from('pet-photos').getPublicUrl(fileName);
-
-        updatedPhotoUrl = publicUrl;
-      } catch (error: any) {
-        Alert.alert('Upload Failed', error.message);
-        return;
-      }
+      updatedPhotoUrl = localImage.uri;
     }
 
-    const { error } = await supabase
-      .from('pets')
-      .update({
+    try {
+      await database.savePet({
+        id: id as string,
         nombre: nombre,
-        especie: especie,
+        especie: especie as any,
         notas: notas || null,
         numero_chip: numeroChip || null,
-        genero: genero || null,
+        genero: genero as any || null,
         fecha_nacimiento: fechaTexto || null,
         foto_url: updatedPhotoUrl,
-      })
-      .eq('id', id);
+      });
 
-    if (error) {
-      Alert.alert('Error Updating', error.message);
-    } else {
-      Alert.alert('Success!', 'Pet updated successfully.');
+      Alert.alert(t('common.success'), t('pets.profile.edit.update_success'));
       router.back();
+    } catch (error: any) {
+      Alert.alert(t('common.update_error'), error.message);
     }
   }
 
   async function handleDeletePet() {
-    // ... (lógica sin cambios, alertas ya en inglés)
     Alert.alert(
-      'Confirm Deletion',
-      'Are you sure you want to delete this pet? This action is irreversible.',
+      t('pets.profile.edit.delete_title'),
+      t('pets.profile.edit.delete_msg'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Yes, Delete',
+          text: t('pets.profile.edit.delete_confirm'),
           style: 'destructive',
           onPress: async () => {
-            const { error } = await supabase
-              .from('pets')
-              .delete()
-              .eq('id', id as string);
-            if (error) {
-              Alert.alert('Error Deleting', error.message);
-            } else {
-              Alert.alert('Success!', 'Pet deleted.');
+            try {
+              await database.deletePet(id as string);
+              Alert.alert(t('common.success'), t('pets.profile.edit.delete_success'));
               (navigation as any).popToTop();
+            } catch (e) {
+              Alert.alert(t('common.delete_error'), t('common.unknown'));
             }
           },
         },
@@ -209,7 +173,7 @@ export default function EditPetScreen() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.container}>
-          <Text style={styles.title}>Loading data...</Text>
+          <Text style={styles.title}>{t('common.loading')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -222,7 +186,7 @@ export default function EditPetScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView style={styles.container}>
-          <Text style={styles.title}>Edit {nombre}</Text>
+          <Text style={styles.title}>{t('pets.profile.edit.title', { name: nombre })}</Text>
           <View style={styles.avatarContainer}>
             <Pressable style={styles.avatar} onPress={pickImage}>
               {localImage ? (
@@ -243,25 +207,25 @@ export default function EditPetScreen() {
               </View>
             </Pressable>
           </View>
-          <Text style={styles.label}>Name *</Text>
+          <Text style={styles.label}>{t('pets.create.name_label')} *</Text>
           <TextInput
             style={styles.input}
             value={nombre}
             onChangeText={setNombre}
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>Species *</Text>
+          <Text style={styles.label}>{t('pets.create.species_label')} *</Text>
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={especie}
               onValueChange={(itemValue) => setEspecie(itemValue as Especie)}
               style={styles.picker}
               dropdownIconColor={pickerColor}>
-              <Picker.Item label="Cat" value="Cat" />
-              <Picker.Item label="Dog" value="Dog" />
+              <Picker.Item label={t('pets.create.cat')} value="Cat" />
+              <Picker.Item label={t('pets.create.dog')} value="Dog" />
             </Picker>
           </View>
-          <Text style={styles.label}>Notes</Text>
+          <Text style={styles.label}>{t('pets.create.notes_label')}</Text>
           <TextInput
             style={styles.input}
             value={notas}
@@ -269,31 +233,31 @@ export default function EditPetScreen() {
             multiline
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>Chip Number</Text>
+          <Text style={styles.label}>{t('pets.create.chip_label')}</Text>
           <TextInput
             style={styles.input}
             value={numeroChip}
             onChangeText={setNumeroChip}
             placeholderTextColor={placeholderColor}
           />
-          <Text style={styles.label}>Gender</Text>
+          <Text style={styles.label}>{t('pets.create.gender_label')}</Text>
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={genero}
               onValueChange={(itemValue) => setGenero(itemValue as Genero)}
               style={styles.picker}
               dropdownIconColor={pickerColor}>
-              <Picker.Item label="Select gender (optional)" value={undefined} />
-              <Picker.Item label="Male" value="Male" />
-              <Picker.Item label="Female" value="Female" />
+              <Picker.Item label={t('pets.create.select_gender')} value={undefined} />
+              <Picker.Item label={t('pets.create.male')} value="Male" />
+              <Picker.Item label={t('pets.create.female')} value="Female" />
             </Picker>
           </View>
-          <Text style={styles.label}>Date of Birth</Text>
+          <Text style={styles.label}>{t('pets.create.birth_label')}</Text>
           <Pressable
             style={styles.input}
             onPress={() => setShowDatePicker(true)}>
             <Text style={styles.dateText}>
-              {fechaTexto || 'Select date...'}
+              {fechaTexto || t('pets.create.select_date')}
             </Text>
           </Pressable>
           {showDatePicker && (
@@ -305,10 +269,10 @@ export default function EditPetScreen() {
             />
           )}
           <Pressable style={styles.button} onPress={handleUpdatePet}>
-            <Text style={styles.buttonText}>Update Pet</Text>
+            <Text style={styles.buttonText}>{t('pets.profile.edit.save')}</Text>
           </Pressable>
           <Pressable style={styles.deleteButton} onPress={handleDeletePet}>
-            <Text style={styles.buttonText}>Delete Pet</Text>
+            <Text style={styles.buttonText}>{t('pets.profile.edit.delete')}</Text>
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>

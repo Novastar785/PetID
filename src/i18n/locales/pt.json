@@ -1,0 +1,517 @@
+{
+    "common": {
+        "loading": "Carregando...",
+        "error": "Erro",
+        "back": "Voltar",
+        "ok": "OK",
+        "cancel": "Cancelar",
+        "success": "Sucesso",
+        "save": "Salvar",
+        "delete": "Excluir",
+        "edit": "Editar",
+        "add": "Adicionar",
+        "search": "Buscar",
+        "unknown": "Desconhecido",
+        "error_load": "Não foi possível carregar os dados.",
+        "missing_info": "Informação Faltante",
+        "invalid_input": "Entrada Inválida",
+        "or": "OU",
+        "user": "Usuário",
+        "maybe_later": "Talvez mais tarde",
+        "next": "Próximo",
+        "update_error": "Erro ao atualizar",
+        "delete_error": "Erro ao excluir",
+        "optional": "Opcional"
+    },
+    "tabs": {
+        "home": "Início",
+        "pets": "Pets",
+        "reminders": "Lembretes",
+        "care": "Cuidados"
+    },
+    "welcome": {
+        "title": "Boas-vindas ao PetID",
+        "subtitle": "O companheiro inteligente do seu pet",
+        "desc": "Acompanhe a vida do seu pet, de vacinas a peso diário, tudo em um só lugar.",
+        "get_started": "Começar",
+        "features": {
+            "track": "Saúde",
+            "remind": "Lembretes",
+            "share": "Partilhar"
+        },
+        "steps": {
+            "1": {
+                "title": "Tudo Registado",
+                "desc": "Mantenha um registo preciso de pesos, vacinas e eventos de saúde."
+            },
+            "2": {
+                "title": "Nunca Esqueça",
+                "desc": "Lembretes inteligentes para medicamentos e consultas."
+            },
+            "3": {
+                "title": "Cuidado Familiar",
+                "desc": "Partilhe o perfil com cuidadores instantaneamente via QR."
+            }
+        },
+        "registration": {
+            "title": "Uma última coisa",
+            "subtitle": "Personalize a sua experiência. Como devemos chamar-lhe?",
+            "name_ph": "Seu Nome",
+            "btn": "Começar Jornada",
+            "name_required_title": "Nome Obrigatório",
+            "name_required_msg": "Por favor, insira o seu nome para continuar.",
+            "error_title": "Falha no Registo",
+            "error_msg": "Não foi possível criar a conta. Tente novamente."
+        },
+        "name_question": "Como devemos chamar-lhe ?",
+        "name_placeholder": "Seu Nome",
+        "lets_be_friends": "Vamos ser amigos",
+        "privacy_note": "Suas infos ficam locais. Só pets sincronizam na nuvem."
+    },
+    "home": {
+        "greeting": "Olá",
+        "pets_count": "Pets",
+        "quick_actions": "Ações Rápidas",
+        "add_pet": "Adicionar",
+        "set_task": "Tarefa",
+        "lost_pet": "Perdido",
+        "upcoming_tasks": "Próximas Tarefas",
+        "see_all": "Ver tudo",
+        "no_tasks": "Tudo pronto! Sem tarefas por hoje."
+    },
+    "pets": {
+        "title": "Meus Pets",
+        "empty_title": "A família está tranquila...",
+        "empty_desc": "Ainda não adicionou pets. Toque acima para começar.",
+        "add_title": "Adicionar Pet",
+        "add_subtitle": "Escolha como adicionar o novo companheiro",
+        "create_new": "Criar Novo Perfil",
+        "create_desc": "Comece do zero e registe um novo pet.",
+        "import_code": "Importar via Código",
+        "import_desc": "Junte-se a um pet compartilhado por outra pessoa.",
+        "enter_code": "Código de 6 dígitos",
+        "join": "Entrar",
+        "invalid_code": "Código Inválido",
+        "invalid_code_msg": "Insira um código válido de 6 caracteres.",
+        "success_join": "Sucesso!",
+        "join_msg": "Agora você é cuidador de {{name}}.",
+        "not_found": "Não Encontrado",
+        "not_found_msg": "Nenhum pet encontrado com este código.",
+        "no_pets_found": "Nenhum pet encontrado.",
+        "scan_qr": "Escanear QR Code",
+        "scan_qr_desc": "Escaneie outro dispositivo para entrar.",
+        "scan_instructions": "Alinhe o QR code na moldura",
+        "camera_permission_denied": "Permissão de câmera necessária para QR.",
+        "create": {
+            "title": "Adicionar Pet",
+            "name_label": "Nome do Pet",
+            "species_label": "Espécie",
+            "notes_label": "Notas Importantes",
+            "chip_label": "Nº do Chip",
+            "gender_label": "Género",
+            "birth_label": "Data de Nascimento",
+            "save_btn": "Criar Perfil",
+            "photo_permission_msg": "Acesso às fotos necessário para imagem do pet.",
+            "error_name": "Preencha o nome do pet.",
+            "success_add": "Pet adicionado com sucesso.",
+            "select_gender": "Selecione género",
+            "select_date": "Selecione data...",
+            "name_ph": "Ex: Fido",
+            "cat": "Gato",
+            "dog": "Cão",
+            "male": "Macho",
+            "female": "Fêmea"
+        },
+        "profile": {
+            "info": "Info",
+            "weights": "Pesos",
+            "vaccines": "Vacinas",
+            "activities": "Atividades",
+            "caregivers": "Cuidadores",
+            "gender": "Género",
+            "chip": "Chip #",
+            "age": "Idade",
+            "delete_pet": "Excluir Pet",
+            "delete_confirm_title": "Excluir {{name}} ?",
+            "delete_confirm_msg": "Isso removerá o pet e todo o histórico permanentemente.",
+            "delete_success": "Pet excluído com sucesso.",
+            "share_pet_title": "Partilhar Acesso",
+            "share_qr_desc": "Partilhar pet via QR",
+            "share_code_label": "Partilhe este código",
+            "share_code": "Código",
+            "code_not_ready": "Código Não Pronto",
+            "sync_msg": "Certifique-se que o pet está sincronizado.",
+            "share_info_desc": "Outros cuidadores podem usar este código para gerir o pet.",
+            "caregiver_role": "Função",
+            "id_error": "ID não encontrado.",
+            "show_qr": "Mostrar ID (QR)",
+            "no_weights": "Sem pesos registados.",
+            "no_vaccines": "Sem vacinas registadas.",
+            "no_activities": "Sem atividades registadas.",
+            "only_you": "Só você gere este pet.",
+            "next_due": "Próxima",
+            "by": "por",
+            "owner": "Proprietário",
+            "edit": {
+                "title": "Editar {{name}}",
+                "save": "Atualizar",
+                "delete": "Excluir",
+                "delete_title": "Confirmar Exclusão",
+                "delete_msg": "Tem certeza? Ação irreversível.",
+                "delete_confirm": "Sim, Excluir",
+                "delete_success": "Pet excluído.",
+                "update_success": "Pet atualizado.",
+                "not_found": "Pet não encontrado.",
+                "error_load": "Erro ao carregar dados."
+            }
+        }
+    },
+    "reminders": {
+        "title": "Tarefas & Cuidados",
+        "empty_title": "Sem tarefas agendadas",
+        "empty_desc": "Acompanhe as necessidades adicionando lembretes.",
+        "create_title": "Novo Lembrete",
+        "edit_title": "Editar",
+        "title_label": "Título",
+        "title_ph": "Ex: Desparasitante",
+        "pet_label": "Pet",
+        "general": "Tarefa Geral",
+        "date_time": "Data e Hora",
+        "repeat": "Repetir",
+        "notes": "Notas",
+        "notes_ph": "Ex: 1 comprimido com comida",
+        "save": "Definir Lembrete",
+        "category_label": "Categoria",
+        "subcategory_label": "Subcategoria",
+        "status_label": "Estado",
+        "type_label": "Tipo",
+        "date_label": "Data Início",
+        "time_label": "Hora Início",
+        "end_date": "Data Fim",
+        "select_pet": "Selecione pet",
+        "notify_before": "Avisar antes (minutos)",
+        "delete_reminder": "Excluir",
+        "confirm_delete": "Confirmar",
+        "delete_msg": "Excluir este lembrete ?",
+        "update_success": "Lembrete atualizado.",
+        "delete_success": "Lembrete excluído.",
+        "create_success": "Lembrete criado.",
+        "validation_msg": "Preencha Categoria, Título e Pet.",
+        "invalid_date": "Data Inválida",
+        "past_date_msg": "Não pode ser no passado.",
+        "time_past_error": "Hora ajustada para atual.",
+        "not_found": "Não encontrado.",
+        "fetch_error": "Erro ao carregar lembretes.",
+        "types": {
+            "one-time": "Uma vez",
+            "daily": "Diário",
+            "weekly": "Semanal",
+            "monthly": "Mensal",
+            "yearly": "Anual",
+            "recurring": "Recorrente"
+        },
+        "categories": {
+            "medical": "Médico",
+            "vet_visits": "Veterinário",
+            "hygiene": "Higiene",
+            "cleaning": "Limpeza",
+            "activities": "Atividades",
+            "food": "Alimentação",
+            "other": "Outro"
+        },
+        "units": {
+            "hours": "Horas",
+            "days": "Dias",
+            "weeks": "Semanas",
+            "years": "Anos"
+        },
+        "status": {
+            "pending": "Pendente",
+            "completed": "Completo",
+            "cancelled": "Cancelado"
+        }
+    },
+    "care": {
+        "title": "Serviços",
+        "tools": "Ferramentas",
+        "report_title": "Relatório",
+        "report_desc": "Gere um histórico PDF para o veterinário.",
+        "poster_title": "Cartaz Perdido",
+        "poster_desc": "Crie um cartaz de alerta.",
+        "info_text": "Processado localmente para sua privacidade.",
+        "select_pet_title": "Selecione Pet",
+        "report_select_pet": "Pet para o relatório PDF :",
+        "poster_select_pet": "Pet para o cartaz :",
+        "loading_report": "A carregar relatório...",
+        "loading_poster": "A carregar cartaz...",
+        "generate_report_title": "Relatório para {{name}}",
+        "generate_report_desc": "PDF com histórico, pesos e vacinas.",
+        "generate_pdf_btn": "Gerar e Partilhar PDF",
+        "generate_poster_title": "Cartaz para {{name}}",
+        "generate_poster_desc": "Cartaz pronto para imprimir.",
+        "generate_poster_btn": "Gerar e Partilhar Cartaz",
+        "sharing_error": "Partilha não disponível.",
+        "pdf_error": "Erro no PDF.",
+        "pdf": {
+            "report_title": "Relatório PetID",
+            "pet_info": "Info Pet",
+            "weight_history": "Histórico de Peso",
+            "vaccination_records": "Vacinas",
+            "activity_log": "Registo Atividades",
+            "important_notes": "Notas Importantes",
+            "no_notes": "Sem notas.",
+            "contact_info": "Contacto",
+            "owner": "Proprietário",
+            "generated_by": "Gerado pelo PetID.",
+            "no_weight": "Sem registos de peso.",
+            "no_vaccines": "Sem vacinas.",
+            "no_activities": "Sem atividades.",
+            "lost_pet_title": "PET PERDIDO",
+            "contact_immediately": "CONTACTAR IMEDIATAMENTE :",
+            "emergency_contact": "Contacto Emergência",
+            "photo_unavailable": "(Sem Foto)"
+        }
+    },
+    "public_profile": {
+        "loading": "A carregar infos...",
+        "error": "Erro",
+        "not_found_title": "Pet Não Encontrado",
+        "not_found_desc": "Este ID é inválido ou o pet foi removido.",
+        "intro": "Eu sou {{name}}!",
+        "lost_desc": "Sou um {{species}} perdido. Contacte o meu dono.",
+        "contact_info": "Info do Proprietário",
+        "contact_name": "Nome",
+        "contact_phone": "Tel",
+        "call_owner": "Ligar ao Dono",
+        "no_info": "O dono não forneceu informações públicas de emergência.",
+        "no_phone": "Nenhum telefone disponível."
+    },
+    "profile": {
+        "title": "Perfil",
+        "edit_profile": "Editar Perfil",
+        "sign_out": "Sair",
+        "delete_account": "Excluir Conta",
+        "delete_title": "Excluir Conta ?",
+        "delete_desc": "Irreversível. Todos os dados serão apagados.",
+        "type_confirm": "Digite \"DELETE\" para confirmar:",
+        "delete_forever": "Excluir para Sempre",
+        "delete_keyword": "DELETE",
+        "delete_error": "Erro ao excluir.",
+        "new_user": "Novo Usuário",
+        "error_load": "Erro ao carregar perfil.",
+        "update_success": "Perfil atualizado.",
+        "avatar_permission": "Acesso fotos necessário.",
+        "personal_info_title": "Informações Pessoais",
+        "edit_profile_desc": "Armazenado localmente. Usado apenas para relatórios (Perdido / Cuidados).",
+        "manage_subscription_title": "Gerir Subscrição",
+        "manage_subscription_desc": "Faturação e planos",
+        "legal_help_title": "Legal e Ajuda",
+        "help_support": "Ajuda e Suporte",
+        "edit": {
+            "title": "Editar Perfil",
+            "first_name": "Nome",
+            "last_name": "Apelido",
+            "phone": "Telefone",
+            "email": "Email",
+            "address": "Morada",
+            "city": "Cidade",
+            "state": "Estado",
+            "zip": "Código Postal",
+            "emergency_contact": "Contacto Emergência",
+            "emergency_phone": "Telefone Emergência",
+            "save": "Salvar"
+        },
+        "legal": {
+            "privacy": "Privacidade",
+            "terms": "Termos"
+        }
+    },
+    "records": {
+        "add_weight_title": "Adicionar Peso",
+        "weight_label": "Peso do Pet",
+        "weight_ph": "0.0",
+        "add_vaccination_title": "Adicionar Vacina",
+        "vaccination_name": "Nome Vacina",
+        "vaccination_ph": "Ex: Raiva",
+        "application_date": "Data Aplicação",
+        "next_due_date": "Próxima Dose (Opce)",
+        "next_due_ph": "Selecione data",
+        "add_activity_title": "Adicionar Atividade",
+        "activity_type": "Tipo",
+        "notes_label": "Notas (Opce)",
+        "weight_success": "Peso registado.",
+        "vaccination_success": "Vacina registada.",
+        "activity_success": "Atividade registada.",
+        "weight_error": "Erro ao salvar peso.",
+        "vaccination_error": "Erro ao salvar vacina.",
+        "activity_error": "Erro ao salvar atividade.",
+        "invalid_weight": "Peso inválido.",
+        "missing_vaccine_name": "Nome da vacina em falta.",
+        "activity_notes_ph": "Como correu ?",
+        "vaccine_notes_ph": "Efeitos secundários ?",
+        "owner_placeholder": "Proprietário",
+        "activities": {
+            "Appointment": "Consulta",
+            "Flea Bath": "Banho pulgas",
+            "Food": "Comida",
+            "Grooming": "Banho/Tosa",
+            "Medication": "Medicamento",
+            "Surgery": "Cirurgia",
+            "Tick removal": "Remover carraças",
+            "Treatment": "Tratamento",
+            "Vomiting": "Vómito",
+            "Walk": "Passeio",
+            "Deworming": "Desparasitante",
+            "Other": "Outro"
+        }
+    },
+    "paywall": {
+        "title": "PetID Premium",
+        "subtitle": "O melhor para o seu pet com IA.",
+        "features": {
+            "unlimited": "Perfis Ilimitados",
+            "sync": "Sync Nuvem",
+            "share": "Partilhar Acesso",
+            "reports": "Relatórios Saúde"
+        },
+        "trial_btn": "Teste grátis 7 dias",
+        "price": "Depois $29.99/ano",
+        "manage_subscription": "Gerir Subscrição",
+        "upgrade_plan": "Melhorar Plano",
+        "unlock_pro": "Desbloquear funcionalidades PRO",
+        "restore": "Restaurar",
+        "restore_desc": "Restaurar compras",
+        "restore_success": "Compras restauradas com sucesso.",
+        "restore_error": "Não foi possível restaurar compras."
+    },
+    "notifications": {
+        "permission_title": "Notificações",
+        "permission_msg": "Acesso necessário para lembretes."
+    },
+    "legal": {
+        "privacy_title": "Política de Privacidade",
+        "terms_title": "Termos de Serviço",
+        "last_updated": "Última atualização: Janeiro 2026",
+        "privacy": {
+            "intro": "Esta Política de Privacidade explica como a ADSEGOM LTD coleta, usa e divulga informações sobre você ao usar o PetID.",
+            "section_1": {
+                "title": "1. Informações que Coletamos",
+                "sub_a": "a. Informações que Você Fornece",
+                "content_a": "• Conteúdo do Usuário: Fotos de registros de pets, etiquetas médicas ou dados relacionados que você envia para processamento e organização.",
+                "sub_b": "b. Informações Coletadas Automaticamente",
+                "content_b": "• Dados de Uso: Recursos usados, frequência.\n• Informações do Dispositivo: Modelo, versão do SO.\n• Identificadores Anônimos: IDs de usuário do app para assinaturas."
+            },
+            "section_2": {
+                "title": "2. Como Usamos Suas Informações",
+                "content": "• Fornecer e melhorar o App.\n• Processar Solicitações: Para identificar informações do pet e fornecer contexto educacional.\n• Uso de Imagens: Usamos os dados em suas fotos apenas para analisar os registros do pet solicitados. Não usamos esses dados para autenticação ou rastreamento.\n• Dados são compartilhados com provedores de serviços apenas durante a análise.\n• Gerenciar contas e assinaturas.\n• Responder ao suporte."
+            },
+            "section_3": {
+                "title": "3. Como Compartilhamos Suas Informações",
+                "content": "Não vendemos seus dados pessoais. Compartilhamos apenas com Provedores de Serviços (processamento), Backend (armazenamento) e Requisitos Legais."
+            },
+            "section_4": {
+                "title": "4. Processamento e Retenção de Imagens",
+                "content": "• Imagens são enviadas a provedores de serviços com segurança.\n• Retenção: NÃO armazenamos permanentemente suas imagens após o processamento.\n• Política de Dados: Não vendemos nem transferimos seus dados de imagem.\n• Retemos informações anônimas da conta enquanto ativa."
+            },
+            "section_5": {
+                "title": "5. Segurança de Dados",
+                "content": "Usamos medidas de segurança padrão. No entanto, nenhuma transmissão pela internet é 100% segura."
+            },
+            "section_6": {
+                "title": "6. Exclusão de Dados",
+                "content": "Você pode solicitar a exclusão de sua conta e dados no app ou entrando em contato."
+            },
+            "section_7": {
+                "title": "7. Privacidade de Crianças",
+                "content": "O App não é destinado a menores de 18 anos. Não coletamos intencionalmente informações de crianças."
+            },
+            "section_8": {
+                "title": "8. Alterações na Política",
+                "content": "Podemos atualizar esta política. Notificaremos sobre alterações."
+            },
+            "section_9": {
+                "title": "9. Contate-nos",
+                "content": "Dúvidas: info@rizzflows.com (ADSEGOM LTD)."
+            }
+        },
+        "terms": {
+            "intro": "Bem-vindo ao PetID, operado pela ADSEGOM LTD. Estes Termos de Serviço regem seu uso do App. Ao usar os Serviços, você concorda em cumprir estes termos.",
+            "section_1": {
+                "title": "1. Acordo e Elegibilidade",
+                "content": "O App é destinado a maiores de 18 anos. Menores de 18 anos não podem usar os Serviços.",
+                "sub_reps": "Representações do Usuário:",
+                "content_reps": "• Capacidade legal para aceitar termos.\n• Não é menor de idade.\n• Não usará meios automatizados.\n• Não usará para fins ilegais."
+            },
+            "section_2": {
+                "title": "2. Descrição e Isenção de Responsabilidade",
+                "content": "O PetID é uma ferramenta educacional e organizacional para gerir registros de pets. Permite enviar fotos para análise.",
+                "sub_ai": "AVISO IMPORTANTE:",
+                "content_ai": "O conteúdo pode ser gerado por Inteligência Artificial ou sistemas automatizados. Podem haver erros. Não garantimos precisão. Dados apenas para fins educacionais/organizacionais, não para segurança veterinária ou médica crítica. Você é responsável por revisar a informação."
+            },
+            "section_3": {
+                "title": "3. Compras e Assinaturas",
+                "content": "Pagamentos: Transações processadas pela loja de aplicativos.\nAssinaturas: Renovação automática a menos que cancelada 24h antes.\nCancelamento: Compras não reembolsáveis. Solicite à Apple ou Google."
+            },
+            "section_4": {
+                "title": "4. Propriedade Intelectual",
+                "content": "Possuímos todos os direitos de propriedade intelectual em nossos Serviços. Concedemos a você uma licença limitada e revogável para usar a App."
+            },
+            "section_5": {
+                "title": "5. Contribuições do Usuário",
+                "content": "Ao postar fotos, nos concede direito de usá-las para fornecer o serviço de análise."
+            },
+            "section_6": {
+                "title": "6. Atividades Prohibidas",
+                "content": "• Recuperar dados sistematicamente.\n• Fraudar usuários.\n• Enviar vírus.\n• Conteúdo ilegal."
+            },
+            "section_7": {
+                "title": "7. Conteúdo de Terceiros",
+                "content": "Não monitoramos links de terceiros."
+            },
+            "section_8": {
+                "title": "8. Rescisão",
+                "content": "Podemos negar acesso por violação dos termos."
+            },
+            "section_9": {
+                "title": "9. Modificações",
+                "content": "Podemos alterar os Serviços a qualquer momento."
+            },
+            "section_10": {
+                "title": "10. Isenção de Garantias",
+                "content": "OS SERVIÇOS SÃO FORNECIDOS 'COMO ESTÃO'. O USO É POR SUA CONTA E RISCO."
+            },
+            "section_11": {
+                "title": "11. Limitações de Responsabilidade",
+                "content": "NÃO SEREMOS RESPONSÁVEIS POR DANOS INDIRETOS OU PUNITIVOS."
+            },
+            "section_12": {
+                "title": "12. Indenização",
+                "content": "Concorda em nos indenizar contra reclamações."
+            },
+            "section_13": {
+                "title": "13. Política de Privacidade",
+                "content": "Revise nossa Política de Privacidade incorporada nestes termos."
+            },
+            "section_14": {
+                "title": "14. Comunicações Eletrônicas",
+                "content": "Consente em receber comunicações eletrônicas legalmente válidas."
+            },
+            "section_15": {
+                "title": "15. Lei Aplicável",
+                "content": "Leis de Delaware (EUA)."
+            },
+            "section_16": {
+                "title": "16. Resolução de Disputas",
+                "content": "As disputas serão resolvidas por arbitragem vinculativa em Delaware."
+            },
+            "section_17": {
+                "title": "17. Diversos",
+                "content": "Constitui o acordo integral."
+            },
+            "section_18": {
+                "title": "18. Contate-nos",
+                "content": "Dúvidas: info@rizzflows.com (ADSEGOM LTD)."
+            }
+        }
+    }
+}

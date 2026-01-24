@@ -1,104 +1,212 @@
-import { Text, View } from '@/components/Themed';
-import Colors from '@/constants/Colors'; // Importamos Colors
-import { Ionicons } from '@expo/vector-icons'; // --- CAMBIO: Importar Ionicons
-import { Link } from 'expo-router';
-import { Pressable, StyleSheet, useColorScheme } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import ModernAlert from '@/components/ModernAlert';
+import Colors from '@/constants/Colors';
+import { verifySubscription } from '@/lib/revenuecat';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const { width } = Dimensions.get('window');
 
 export default function CareMenuScreen() {
-  const colorScheme = useColorScheme() ?? 'light';
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const colorScheme = 'light';
   const styles = getStyles(colorScheme);
-  const tintColor = Colors[colorScheme].tint;
+  const tintColor = Colors.light.tint;
+  const router = useRouter();
+  const [isPro, setIsPro] = useState(false);
+  const [alertConfig, setAlertConfig] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'info';
+    onClose?: () => void;
+  }>({
+    visible: false,
+    title: '',
+    message: '',
+    type: 'info',
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      verifySubscription().then(setIsPro);
+    }, [])
+  );
+
+  const handleToolPress = (path: string) => {
+    if (!isPro) {
+      setAlertConfig({
+        visible: true,
+        title: t('paywall.title'),
+        message: t('paywall.unlock_pro'),
+        type: 'info',
+        onClose: () => router.push('/paywall' as any), // Redirect to paywall
+      });
+    } else {
+      router.push(path as any);
+    }
+  };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <Text style={styles.title}>Care & Services</Text>
-        <Text style={styles.subtitle}>
-          Generate reports and posters for your pets.
-        </Text>
-
-        <Link href="/(app)/(tabs)/care/generateReport" style={styles.button} asChild>
-          <Pressable>
-            {/* --- CAMBIO: Icono añadido --- */}
-            <Ionicons name="document-text-outline" size={20} color="white" />
-            <Text style={styles.buttonText}>Generate PDF Care Report</Text>
-          </Pressable>
-        </Link>
-
-        <Link href="/(app)/(tabs)/care/lostPetPoster" style={styles.buttonLost} asChild>
-          <Pressable>
-            {/* --- CAMBIO: Icono añadido --- */}
-            <Ionicons name="search-outline" size={20} color="white" />
-            <Text style={styles.buttonText}>Create Lost Pet Poster</Text>
-          </Pressable>
-        </Link>
+    <View style={styles.mainContainer}>
+      <View style={[styles.header, { height: 120 + insets.top }]}>
+        <LinearGradient
+          colors={[tintColor, '#2E8B57']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.headerBg}
+        />
+        <View style={[styles.headerContent, { paddingTop: insets.top + 20 }]}>
+          <Text style={styles.headerTitle}>{t('care.title')}</Text>
+        </View>
       </View>
-    </SafeAreaView>
+
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{ paddingBottom: 140 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.sectionTitle}>{t('care.tools')}</Text>
+
+        <Pressable style={styles.menuItem} onPress={() => handleToolPress('/(app)/(tabs)/care/generateReport')}>
+          <View style={[styles.iconBox, { backgroundColor: '#E1F5FE' }]}>
+            <Ionicons name="document-text" size={28} color="#03A9F4" />
+          </View>
+          <View style={styles.menuInfo}>
+            <Text style={styles.menuTitle}>{t('care.report_title')}</Text>
+            <Text style={styles.menuDesc}>{t('care.report_desc')}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color="#CCC" />
+        </Pressable>
+
+        <Pressable style={styles.menuItem} onPress={() => handleToolPress('/(app)/(tabs)/care/lostPetPoster')}>
+          <View style={[styles.iconBox, { backgroundColor: '#FFEBEE' }]}>
+            <Ionicons name="search" size={28} color="#F44336" />
+          </View>
+          <View style={styles.menuInfo}>
+            <Text style={styles.menuTitle}>{t('care.poster_title')}</Text>
+            <Text style={styles.menuDesc}>{t('care.poster_desc')}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color="#CCC" />
+        </Pressable>
+
+        {/* Info Card */}
+        <View style={styles.infoCard}>
+          <LinearGradient
+            colors={['rgba(52, 168, 83, 0.05)', 'rgba(52, 168, 83, 0.1)']}
+            style={StyleSheet.absoluteFill}
+          />
+          <Ionicons name="shield-checkmark" size={32} color={tintColor} style={styles.infoIcon} />
+          <Text style={styles.infoText}>
+            {t('care.info_text')}
+          </Text>
+        </View>
+      </ScrollView>
+
+      <ModernAlert
+        visible={alertConfig.visible}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+        onClose={() => {
+          setAlertConfig((prev) => ({ ...prev, visible: false }));
+          if (alertConfig.onClose) alertConfig.onClose();
+        }}
+      />
+    </View>
   );
 }
 
 const getStyles = (theme: 'light' | 'dark') =>
   StyleSheet.create({
-    safeArea: {
+    mainContainer: {
       flex: 1,
-      backgroundColor: Colors[theme].background,
+      backgroundColor: '#F8F9FA',
+    },
+    header: {
+      height: 140,
+      justifyContent: 'flex-end',
+      paddingBottom: 20,
+    },
+    headerBg: {
+      ...StyleSheet.absoluteFillObject,
+      borderBottomLeftRadius: 30,
+      borderBottomRightRadius: 30,
+    },
+    headerContent: {
+      paddingHorizontal: 25,
+    },
+    headerTitle: {
+      fontSize: 28,
+      fontWeight: 'bold',
+      color: 'white',
     },
     container: {
+      padding: 25,
       flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: 20,
-      backgroundColor: Colors[theme].background,
     },
-    title: {
-      fontSize: 32, // --- CAMBIO: Tamaño aumentado
-      fontWeight: 'bold',
-      color: Colors[theme].text,
-      marginBottom: 10,
-    },
-    subtitle: {
-      fontSize: 18, // --- CAMBIO: Tamaño aumentado
-      color: Colors[theme].icon,
-      textAlign: 'center',
-      marginBottom: 30,
-    },
-    button: {
-      backgroundColor: Colors[theme].tint,
-      padding: 15,
-      borderRadius: 12,
-      width: '100%',
-      alignItems: 'center',
+    sectionTitle: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: '#1A1A1A',
       marginBottom: 20,
-      // --- CAMBIO: Sombra, flexDirection ---
-      flexDirection: 'row',
-      justifyContent: 'center',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.2,
-      shadowRadius: 4,
-      elevation: 4,
     },
-    buttonLost: {
-      backgroundColor: '#FF3B30', // Color semántico de "alerta"
-      padding: 15,
-      borderRadius: 12,
-      width: '100%',
+    menuItem: {
+      flexDirection: 'row',
       alignItems: 'center',
-      marginBottom: 20,
-      // --- CAMBIO: Sombra, flexDirection ---
-      flexDirection: 'row',
-      justifyContent: 'center',
+      backgroundColor: 'white',
+      padding: 18,
+      borderRadius: 22,
+      marginBottom: 15,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.2,
-      shadowRadius: 4,
-      elevation: 4,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.05,
+      shadowRadius: 10,
+      elevation: 2,
     },
-    buttonText: {
-      color: 'white',
+    iconBox: {
+      width: 56,
+      height: 56,
+      borderRadius: 18,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginRight: 18,
+    },
+    menuInfo: {
+      flex: 1,
+    },
+    menuTitle: {
       fontSize: 18,
-      fontWeight: 'bold',
-      marginLeft: 10, // --- CAMBIO: Espacio para el icono
+      fontWeight: '700',
+      color: '#1A1A1A',
+      marginBottom: 4,
+    },
+    menuDesc: {
+      fontSize: 14,
+      color: '#8E8E93',
+      lineHeight: 18,
+    },
+    infoCard: {
+      marginTop: 30,
+      padding: 25,
+      borderRadius: 20,
+      overflow: 'hidden',
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: 'rgba(52, 168, 83, 0.1)',
+    },
+    infoIcon: {
+      marginBottom: 12,
+    },
+    infoText: {
+      fontSize: 14,
+      color: '#666',
+      textAlign: 'center',
+      lineHeight: 20,
     },
   });
