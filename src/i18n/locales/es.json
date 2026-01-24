@@ -402,15 +402,15 @@
             },
             "section_2": {
                 "title": "2. Cómo Usamos Su Información",
-                "content": "• Proveer y mejorar la App.\n• Procesar Solicitudes: Para identificar información de mascotas y brindar contexto educativo.\n• Uso de Imágenes: Usamos los datos en sus fotos subidas únicamente para analizar los registros de mascotas solicitados. No usamos estos datos para autenticación o rastreo.\n• Los datos se comparten con proveedores de servicios solo durante el proceso de análisis.\n• Gestionar cuentas y suscripciones.\n• Responder solicitudes de soporte."
+                "content": "• Proveer y mejorar la App.\n• Procesar Solicitudes: Para organizar la información de mascotas y proporcionar contexto educativo.\n• Uso de Imágenes: Usamos los datos en sus fotos únicamente para almacenar y mostrar los registros de mascotas que sube. No usamos estos datos para autenticación o rastreo.\n• Los datos se almacenan de forma segura únicamente para su acceso.\n• Gestionar cuentas y suscripciones.\n• Responder solicitudes de soporte."
             },
             "section_3": {
                 "title": "3. Cómo Compartimos Su Información",
                 "content": "No vendemos sus datos personales. Compartimos datos solo con Proveedores de Servicios (procesamiento), Infraestructura Backend (almacenamiento) y Requisitos Legales."
             },
             "section_4": {
-                "title": "4. Procesamiento y Retención de Imágenes",
-                "content": "• Las imágenes se convierten y envían a proveedores de servicios de forma segura.\n• Retención: NO almacenamos permanentemente sus imágenes fuente tras el procesamiento.\n• Política de Datos: No vendemos, comerciamos ni transferimos sus datos de imagen a terceros.\n• Retenemos información anónima de la cuenta mientras esté activa."
+                "title": "4. Almacenamiento y Retención de Imágenes",
+                "content": "• Las imágenes se almacenan de forma segura en nuestra infraestructura backend.\n• Retención: Almacenamos sus imágenes mientras su cuenta esté activa para permitirle verlas.\n• Política de Datos: No vendemos, comerciamos ni transferimos sus datos de imagen a terceros.\n• Retenemos información anónima de la cuenta mientras esté activa."
             },
             "section_5": {
                 "title": "5. Seguridad de Datos",
@@ -442,10 +442,10 @@
                 "content_reps": "• Tiene capacidad legal para aceptar estos términos.\n• No es menor de edad en su jurisdicción.\n• No accederá mediante medios automatizados (bots).\n• No usará los Servicios para fines ilegales."
             },
             "section_2": {
-                "title": "2. Descripción y Descargo de Responsabilidad",
-                "content": "PetID es una herramienta educativa y organizacional para gestionar registros de mascotas. Permite subir fotos para análisis.",
+                "title": "2. Descripción de Nuestros Servicios y Descargo",
+                "content": "PetID es una herramienta educativa y organizacional diseñada para gestionar registros de mascotas. La App permite a los usuarios subir fotos de registros o etiquetas para organizarlas digitalmente.",
                 "sub_ai": "DESCARGO IMPORTANTE:",
-                "content_ai": "El contenido puede ser generado por Inteligencia Artificial o sistemas automatizados. Pueden ocurrir errores. No garantizamos precisión. Los datos son solo educativos/organizacionales, no para uso crítico veterinario o médico. Usted es responsable de revisar la información."
+                "content_ai": "El contenido es solo para fines educativos y organizacionales. No garantizamos precisión. Los datos no deben usarse como consejo veterinario o médico crítico. Usted es responsable de revisar la información antes de su uso."
             },
             "section_3": {
                 "title": "3. Compras y Suscripciones",
@@ -457,7 +457,7 @@
             },
             "section_5": {
                 "title": "5. Contribuciones de Usuario",
-                "content": "Al publicar fotos, nos otorga el derecho de usarlas para brindar el servicio de análisis."
+                "content": "Al publicar fotos, nos otorga el derecho de usarlas para brindar los servicios de almacenamiento y visualización. Usted garantiza que sus Contribuciones no infringen derechos de terceros."
             },
             "section_6": {
                 "title": "6. Actividades Prohibidas",

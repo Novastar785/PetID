@@ -22,6 +22,16 @@ import { supabase } from '@/lib/supabase';
 
 const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
+import { LogBox } from 'react-native';
+// Ignore Expo Go notification warnings as they are expected when testing local notifications in Go
+if (isExpoGo) {
+  LogBox.ignoreLogs([
+    'expo-notifications',
+    'functionality is not fully supported in Expo Go',
+    'Android Push notifications'
+  ]);
+}
+
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {

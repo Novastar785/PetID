@@ -403,15 +403,15 @@
             },
             "section_2": {
                 "title": "2. How We Use Your Information",
-                "content": "• Provide and improve the App.\n• Process Requests: To identify pet information and provide educational context as requested.\n• Image Usage: We use the data in your uploaded photos solely to analyze the pet records you request. We do not use this data for authentication or tracking.\n• Data is shared with service providers only for the duration of the analysis process.\n• Manage accounts and subscriptions.\n• Respond to support requests."
+                "content": "• Provide and improve the App.\n• Process Requests: To organize pet information and provide educational context as requested.\n• Image Usage: We use the data in your uploaded photos solely to store and display the pet records you upload. We do not use this data for authentication or tracking.\n• Data is stored securely solely for your access.\n• Manage accounts and subscriptions.\n• Respond to support requests."
             },
             "section_3": {
                 "title": "3. How We Share Your Information",
                 "content": "We do not sell your personal data. We share data only with Service Providers (for processing), Backend Infrastructure (for storage), and for Legal Requirements."
             },
             "section_4": {
-                "title": "4. Image Processing & Retention",
-                "content": "• Images are converted and sent to service providers securely.\n• Retention: We do NOT permanently store your source images after processing.\n• Data Policy: We do not sell, trade, or transfer your image data to third parties.\n• We retain anonymous account info while active."
+                "title": "4. Image Storage & Retention",
+                "content": "• Images are stored securely on our backend infrastructure.\n• Retention: We store your images as long as your account is active to allow you to view them.\n• Data Policy: We do not sell, trade, or transfer your image data to third parties.\n• We retain anonymous account info while active."
             },
             "section_5": {
                 "title": "5. Data Security",
@@ -444,9 +444,9 @@
             },
             "section_2": {
                 "title": "2. Description of Our Services and Disclaimer",
-                "content": "PetID is an educational and organizational tool designed to manage pet records. The App allows users to upload photos of pet records or labels to receive analyzed content.",
+                "content": "PetID is an educational and organizational tool designed to manage pet records. The App allows users to upload photos of pet records or labels to organize them digitally.",
                 "sub_ai": "IMPORTANT DISCLAIMER:",
-                "content_ai": "The content generated may be powered by Artificial Intelligence or automated systems. These systems may make mistakes. We do not guarantee accuracy. Data is provided for educational/organizational purposes only and should not be used as critical veterinary or medical advice. You are responsible for reviewing generated information."
+                "content_ai": "Content is for educational and organizational purposes only. We do not guarantee accuracy. Data should not be used as critical veterinary or medical advice. You are responsible for reviewing information before use."
             },
             "section_3": {
                 "title": "3. Purchases and Subscriptions",
@@ -458,7 +458,7 @@
             },
             "section_5": {
                 "title": "5. User-Generated Contributions",
-                "content": "By posting Contributions (photos), you grant us a right to host, use, and process them for the purpose of providing the analysis services. You warrant that your Contributions do not infringe any third-party rights."
+                "content": "By posting Contributions (photos), you grant us a right to host, use, and process them for the purpose of providing the storage and display services. You warrant that your Contributions do not infringe any third-party rights."
             },
             "section_6": {
                 "title": "6. Prohibited Activities",

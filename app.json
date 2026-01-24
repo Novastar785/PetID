@@ -17,6 +17,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.adsegom.petid",
       "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
         "CFBundleLocalizations": [
           "en",
           "es",
@@ -36,7 +37,14 @@
       },
       "package": "com.adsegom.petid",
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "com.android.vending.BILLING",
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.INTERNET"
+      ]
     },
     "web": {
       "bundler": "metro",

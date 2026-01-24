@@ -403,15 +403,15 @@
             },
             "section_2": {
                 "title": "2. Como Usamos Suas Informações",
-                "content": "• Fornecer e melhorar o App.\n• Processar Solicitações: Para identificar informações do pet e fornecer contexto educacional.\n• Uso de Imagens: Usamos os dados em suas fotos apenas para analisar os registros do pet solicitados. Não usamos esses dados para autenticação ou rastreamento.\n• Dados são compartilhados com provedores de serviços apenas durante a análise.\n• Gerenciar contas e assinaturas.\n• Responder ao suporte."
+                "content": "• Fornecer e melhorar o App.\n• Processar Solicitações: Para organizar informações do pet e fornecer contexto educacional.\n• Uso de Imagens: Usamos os dados em suas fotos apenas para armazenar e exibir os registros que você envia. Não usamos esses dados para autenticação ou rastreamento.\n• Os dados são armazenados de forma segura apenas para o seu acesso.\n• Gerenciar contas e assinaturas.\n• Responder ao suporte."
             },
             "section_3": {
                 "title": "3. Como Compartilhamos Suas Informações",
                 "content": "Não vendemos seus dados pessoais. Compartilhamos apenas com Provedores de Serviços (processamento), Backend (armazenamento) e Requisitos Legais."
             },
             "section_4": {
-                "title": "4. Processamento e Retenção de Imagens",
-                "content": "• Imagens são enviadas a provedores de serviços com segurança.\n• Retenção: NÃO armazenamos permanentemente suas imagens após o processamento.\n• Política de Dados: Não vendemos nem transferimos seus dados de imagem.\n• Retemos informações anônimas da conta enquanto ativa."
+                "title": "4. Armazenamento e Retenção de Imagens",
+                "content": "• Imagens são armazenadas de forma segura em nossa infraestrutura backend.\n• Retenção: Armazenamos suas imagens enquanto sua conta estiver ativa para permitir que você as visualize.\n• Política de Dados: Não vendemos nem transferimos seus dados de imagem a terceiros.\n• Retemos informações anônimas da conta enquanto ativa."
             },
             "section_5": {
                 "title": "5. Segurança de Dados",
@@ -444,9 +444,9 @@
             },
             "section_2": {
                 "title": "2. Descrição e Isenção de Responsabilidade",
-                "content": "O PetID é uma ferramenta educacional e organizacional para gerir registros de pets. Permite enviar fotos para análise.",
+                "content": "O PetID é uma ferramenta educacional e organizacional para gerir registros de pets. Permite enviar fotos para organizá-las digitalmente.",
                 "sub_ai": "AVISO IMPORTANTE:",
-                "content_ai": "O conteúdo pode ser gerado por Inteligência Artificial ou sistemas automatizados. Podem haver erros. Não garantimos precisão. Dados apenas para fins educacionais/organizacionais, não para segurança veterinária ou médica crítica. Você é responsável por revisar a informação."
+                "content_ai": "O conteúdo é apenas para fins educacionais e organizacionais. Não garantimos precisão. Não deve ser usado como conselho veterinário ou médico crítico. Você é responsável por revisar a informação antes do uso."
             },
             "section_3": {
                 "title": "3. Compras e Assinaturas",
@@ -458,7 +458,7 @@
             },
             "section_5": {
                 "title": "5. Contribuições do Usuário",
-                "content": "Ao postar fotos, nos concede direito de usá-las para fornecer o serviço de análise."
+                "content": "Ao postar fotos, nos concede direito de usá-las para fornecer os serviços de armazenamento e exibição. Você garante que suas Contribuições não infringem direitos de terceiros."
             },
             "section_6": {
                 "title": "6. Atividades Prohibidas",

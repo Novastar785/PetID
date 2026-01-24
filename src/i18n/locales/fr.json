@@ -403,15 +403,15 @@
             },
             "section_2": {
                 "title": "2. Comment nous utilisons vos informations",
-                "content": "• Fournir et améliorer l'App.\n• Traiter les Demandes : Identifier les informations sur les animaux et fournir un contexte éducatif.\n• Usage des Images : Nous utilisons les données de vos photos uniquement pour l'analyse des dossiers demandés. Pas d'authentification ni de suivi.\n• Données partagées avec fournisseurs de services uniquement pendant l'analyse.\n• Gérer comptes et abonnements.\n• Répondre au support."
+                "content": "• Fournir et améliorer l'App.\n• Traiter les Demandes : Organiser les informations sur les animaux et fournir un contexte éducatif.\n• Usage des Images : Nous utilisons les données de vos photos uniquement pour stocker et afficher les dossiers que vous téléchargez. Pas d'authentification ni de suivi.\n• Les données sont stockées de manière sécurisée uniquement pour votre accès.\n• Gérer comptes et abonnements.\n• Répondre au support."
             },
             "section_3": {
                 "title": "3. Partage de vos informations",
                 "content": "Nous ne vendons pas vos données personnelles. Partage uniquement avec Fournisseurs de Services (traitement), Backend (stockage) et Obligations Légales."
             },
             "section_4": {
-                "title": "4. Traitement et Conservation des Images",
-                "content": "• Images envoyées aux fournisseurs de services de manière sécurisée.\n• Conservation : NOUS NE stockons PAS vos images sources en permanence après traitement.\n• Politique de Données : Pas de vente ni transfert à des tiers.\n• Conservation des infos de compte anonymes tant qu'elles sont actives."
+                "title": "4. Stockage et Conservation des Images",
+                "content": "• Les images sont stockées de manière sécurisée sur notre infrastructure backend.\n• Conservation : Nous conservons vos images tant que votre compte est actif pour vous permettre de les consulter.\n• Politique de Données : Pas de vente ni transfert à des tiers.\n• Conservation des infos de compte anonymes tant qu'elles sont actives."
             },
             "section_5": {
                 "title": "5. Sécurité des Données",
@@ -444,9 +444,9 @@
             },
             "section_2": {
                 "title": "2. Description et Avertissement",
-                "content": "PetID est un outil éducatif et organisationnel pour gérer les dossiers d'animaux. Permet l'analyse de photos.",
+                "content": "PetID est un outil éducatif et organisationnel pour gérer les dossiers d'animaux. Permet aux utilisateurs de télécharger des photos pour les organiser numériquement.",
                 "sub_ai": "AVERTISSEMENT IMPORTANT :",
-                "content_ai": "Le contenu peut être généré par Intelligence Artificielle ou systèmes automatisés. Peut contenir des erreurs. Pas de garantie d'exactitude. Données éducatives/organisationnelles uniquement, pas pour la santé vétérinaire critique. Vous êtes responsable de vérifier les infos."
+                "content_ai": "Le contenu est uniquement à des fins éducatives et organisationnelles. Pas de garantie d'exactitude. Ne doit pas être utilisé comme conseil vétérinaire ou médical critique. Vous êtes responsable de vérifier les informations avant utilisation."
             },
             "section_3": {
                 "title": "3. Achats et Abonnements",
@@ -458,7 +458,7 @@
             },
             "section_5": {
                 "title": "5. Contributions Utilisateur",
-                "content": "En publiant des photos, vous nous accordez le droit de les utiliser pour fournir le service d'analyse."
+                "content": "En publiant des photos, vous nous accordez le droit de les utiliser pour fournir les services de stockage et d'affichage. Vous garantissez que vos Contributions n'enfreignent aucun droit tiers."
             },
             "section_6": {
                 "title": "6. Activités Interdites",

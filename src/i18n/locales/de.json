@@ -403,15 +403,15 @@
             },
             "section_2": {
                 "title": "2. Wie wir Ihre Informationen verwenden",
-                "content": "• Bereitstellung und Verbesserung der App.\n• Anfragen verarbeiten: Um Haustierinformationen zu identifizieren und den pädagogischen Kontext bereitzustellen.\n• Bildnutzung: Wir nutzen Bilddaten in Ihren hochgeladenen Fotos nur zur Analyse der angeforderten Aufzeichnungen. Keine Authentifizierung oder Tracking.\n• Daten werden nur während der Analyse mit Dienstleistern geteilt.\n• Konten und Abonnements verwalten.\n• Support-Anfragen beantworten."
+                "content": "• Bereitstellung und Verbesserung der App.\n• Anfragen verarbeiten: Um Haustierinformationen zu organisieren und den pädagogischen Kontext bereitzustellen.\n• Bildnutzung: Wir nutzen Bilddaten in Ihren hochgeladenen Fotos nur, um die hochgeladenen Aufzeichnungen zu speichern und anzuzeigen. Keine Authentifizierung oder Tracking.\n• Daten werden sicher und nur für Ihren Zugriff gespeichert.\n• Konten und Abonnements verwalten.\n• Support-Anfragen beantworten."
             },
             "section_3": {
                 "title": "3. Weitergabe Ihrer Informationen",
                 "content": "Wir verkaufen Ihre persönlichen Daten nicht. Weitergabe nur an Dienstleister (Verarbeitung), Backend (Speicherung) und gesetzliche Anforderungen."
             },
             "section_4": {
-                "title": "4. Bildverarbeitung und Aufbewahrung",
-                "content": "• Bilder werden sicher an Dienstleister gesendet.\n• Aufbewahrung: Wir speichern Ihre Quellbilder NICHT dauerhaft nach der Verarbeitung.\n• Datenrichtlinie: Kein Verkauf oder Transfer von Bilddaten an Dritte.\n• Wir bewahren anonyme Kontoinformationen auf, solange sie aktiv sind."
+                "title": "4. Bildspeicherung und Aufbewahrung",
+                "content": "• Bilder werden sicher auf unserer Backend-Infrastruktur gespeichert.\n• Aufbewahrung: Wir speichern Ihre Bilder, solange Ihr Konto aktiv ist, damit Sie sie ansehen können.\n• Datenrichtlinie: Kein Verkauf oder Transfer von Bilddaten an Dritte.\n• Wir bewahren anonyme Kontoinformationen auf, solange sie aktiv sind."
             },
             "section_5": {
                 "title": "5. Datensicherheit",
@@ -444,9 +444,9 @@
             },
             "section_2": {
                 "title": "2. Beschreibung und Haftungsausschluss",
-                "content": "PetID ist ein Bildungs- und Organisationswerkzeug zur Verwaltung von Haustieraufzeichnungen. Ermöglicht die Analyse von Fotos.",
+                "content": "PetID ist ein Bildungs- und Organisationswerkzeug zur Verwaltung von Haustieraufzeichnungen. Ermöglicht das Hochladen von Fotos zur digitalen Organisation.",
                 "sub_ai": "WICHTIGER HINWEIS:",
-                "content_ai": "Inhalte können von Künstlicher Intelligenz oder automatisierten Systemen generiert werden. Fehler möglich. Keine Garantie für Genauigkeit. Daten nur zu Bildungs-/Organisationszwecken, nicht als kritischer tierärztlicher Rat. Sie sind verantwortlich für die Prüfung der Informationen."
+                "content_ai": "Der Inhalt dient nur zu Bildungs- und Organisationszwecken. Keine Garantie für Genauigkeit. Daten sollten nicht als kritischer tierärztlicher Rat verwendet werden. Sie sind verantwortlich für die Überprüfung der Informationen vor der Verwendung."
             },
             "section_3": {
                 "title": "3. Käufe und Abonnements",
@@ -458,7 +458,7 @@
             },
             "section_5": {
                 "title": "5. Benutzerbeiträge",
-                "content": "Durch das Posten von Fotos gewähren Sie uns das Recht, diese zur Bereitstellung des Analysedienstes zu nutzen."
+                "content": "Durch das Posten von Fotos gewähren Sie uns das Recht, diese zur Bereitstellung der Speicher- und Anzeigedienste zu nutzen. Sie garantieren, dass Ihre Beiträge keine Rechte Dritter verletzen."
             },
             "section_6": {
                 "title": "6. Verbotene Aktivitäten",
