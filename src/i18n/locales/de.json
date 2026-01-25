@@ -200,6 +200,10 @@
         "invalid_date": "Ungültig",
         "past_date_msg": "Keine Zeiten in der Vergangenheit.",
         "time_past_error": "Zeit angepasst.",
+        "invalid_notification_time": "Ungültige Benachrichtigungszeit",
+        "notification_past_error": "Die berechnete Benachrichtigungszeit liegt in der Vergangenheit.",
+        "interval_error": "Bitte geben Sie ein gültiges Intervall ein.",
+        "end_date_error": "Das Enddatum muss nach dem Startdatum liegen.",
         "not_found": "Nicht gefunden.",
         "fetch_error": "Fehler beim Laden.",
         "types": {

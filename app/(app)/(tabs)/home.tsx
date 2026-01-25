@@ -147,13 +147,19 @@ export default function HomeScreen() {
                     title: t('paywall.title'),
                     message: t('paywall.unlock_pro'),
                     type: 'info',
-                    onClose: async () => {
+                    onClose: () => {
                       setAlertConfig(prev => ({ ...prev, visible: false }));
-                      const success = await presentPaywall();
-                      if (success) {
-                        setIsPro(true);
-                        router.push('/(app)/lostPetPoster' as any);
-                      }
+                      setTimeout(async () => {
+                        try {
+                          const success = await presentPaywall();
+                          if (success) {
+                            setIsPro(true);
+                            router.push('/(app)/lostPetPoster' as any);
+                          }
+                        } catch (e) {
+                          console.error("Paywall error", e);
+                        }
+                      }, 300);
                     },
                     secondaryButtonText: t('common.maybe_later'),
                     onSecondaryPress: () => setAlertConfig(prev => ({ ...prev, visible: false })),

@@ -88,6 +88,7 @@ export default function CreateReminderScreen() {
   });
 
   const insets = useSafeAreaInsets();
+  const scrollViewRef = React.useRef<ScrollView>(null);
   const colorScheme = 'light';
   const styles = getStyles(colorScheme);
   const tintColor = Colors.light.tint;
@@ -183,15 +184,8 @@ export default function CreateReminderScreen() {
       const notificationTime = new Date(
         combined.getTime() - notifyMinutes * 60000
       );
-      if (notificationTime < new Date()) {
-        setAlertConfig({
-          visible: true,
-          title: t('reminders.invalid_notification_time'),
-          message: t('reminders.notification_past_error'),
-          type: 'error',
-        });
-        return;
-      }
+      // Pre-check removed to allow fallback logic in notifications.ts (e.g. notify at event time instead)
+      // if (notificationTime < new Date()) ...
     }
 
     if (type === 'recurring') {
@@ -278,8 +272,10 @@ export default function CreateReminderScreen() {
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={100 + insets.top}
       >
         <ScrollView
+          ref={scrollViewRef}
           style={styles.container}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
@@ -305,7 +301,11 @@ export default function CreateReminderScreen() {
                 <View style={styles.modalOverlay}>
                   <View style={[styles.modalContent, { backgroundColor: 'white' }]}>
                     <View style={styles.modalHeader}>
-                      <Pressable onPress={() => setShowCategoryPicker(false)}>
+                      <Pressable
+                        onPress={() => setShowCategoryPicker(false)}
+                        style={{ padding: 10 }}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                      >
                         <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
                       </Pressable>
                     </View>
@@ -358,7 +358,11 @@ export default function CreateReminderScreen() {
                     <View style={styles.modalOverlay}>
                       <View style={[styles.modalContent, { backgroundColor: 'white' }]}>
                         <View style={styles.modalHeader}>
-                          <Pressable onPress={() => setShowSubcategoryPicker(false)}>
+                          <Pressable
+                            onPress={() => setShowSubcategoryPicker(false)}
+                            style={{ padding: 10 }}
+                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                          >
                             <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
                           </Pressable>
                         </View>
@@ -420,7 +424,11 @@ export default function CreateReminderScreen() {
                 <View style={styles.modalOverlay}>
                   <View style={[styles.modalContent, { backgroundColor: 'white' }]}>
                     <View style={styles.modalHeader}>
-                      <Pressable onPress={() => setShowPetPicker(false)}>
+                      <Pressable
+                        onPress={() => setShowPetPicker(false)}
+                        style={{ padding: 10 }}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                      >
                         <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
                       </Pressable>
                     </View>
@@ -473,7 +481,11 @@ export default function CreateReminderScreen() {
                 <View style={styles.modalOverlay}>
                   <View style={[styles.modalContent, { backgroundColor: 'white' }]}>
                     <View style={styles.modalHeader}>
-                      <Pressable onPress={() => setShowTypePicker(false)}>
+                      <Pressable
+                        onPress={() => setShowTypePicker(false)}
+                        style={{ padding: 10 }}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                      >
                         <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
                       </Pressable>
                     </View>
@@ -715,7 +727,11 @@ export default function CreateReminderScreen() {
                       <View style={styles.modalOverlay}>
                         <View style={[styles.modalContent, { backgroundColor: 'white' }]}>
                           <View style={styles.modalHeader}>
-                            <Pressable onPress={() => setShowUnitPicker(false)}>
+                            <Pressable
+                              onPress={() => setShowUnitPicker(false)}
+                              style={{ padding: 10 }}
+                              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            >
                               <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
                             </Pressable>
                           </View>
@@ -775,7 +791,11 @@ export default function CreateReminderScreen() {
                   <View style={styles.modalOverlay}>
                     <View style={[styles.modalContent, { backgroundColor: 'white' }]}>
                       <View style={styles.modalHeader}>
-                        <Pressable onPress={() => setShowEndDatePicker(false)}>
+                        <Pressable
+                          onPress={() => setShowEndDatePicker(false)}
+                          style={{ padding: 10 }}
+                          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        >
                           <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
                         </Pressable>
                       </View>
@@ -818,6 +838,11 @@ export default function CreateReminderScreen() {
             value={notes}
             onChangeText={setNotes}
             multiline
+            onFocus={() => {
+              setTimeout(() => {
+                scrollViewRef.current?.scrollToEnd({ animated: true });
+              }, 100);
+            }}
           />
 
           <Pressable style={styles.button} onPress={handleSave}>
@@ -950,13 +975,21 @@ const getStyles = (theme: 'light' | 'dark') =>
     },
     modalOverlay: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.5)',
+      backgroundColor: 'rgba(0,0,0,0.2)', // Much subtler dim
       justifyContent: 'flex-end',
     },
     modalContent: {
       paddingBottom: 40,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+      shadowColor: "#000",
+      shadowOffset: {
+        width: 0,
+        height: -4,
+      },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 5,
     },
     modalHeader: {
       alignItems: 'flex-end',

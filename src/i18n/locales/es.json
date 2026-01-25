@@ -199,6 +199,10 @@
         "invalid_date": "Fecha Inválida",
         "past_date_msg": "Un recordatorio pendiente no puede ser en el pasado.",
         "time_past_error": "No puedes seleccionar una hora pasada para hoy. Se ajustó a la hora actual.",
+        "invalid_notification_time": "Hora de notificación no válida",
+        "notification_past_error": "La hora de notificación calculada está en el pasado.",
+        "interval_error": "Ingrese un intervalo de repetición válido.",
+        "end_date_error": "La fecha de finalización debe ser posterior a la de inicio.",
         "not_found": "No se pudo cargar el recordatorio.",
         "fetch_error": "No se pudieron obtener los recordatorios.",
         "types": {

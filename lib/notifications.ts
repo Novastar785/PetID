@@ -52,12 +52,22 @@ export async function requestNotificationPermissions() {
     return false;
   }
 
-  const { status } = await Notifications.getPermissionsAsync();
-  if (status !== 'granted') {
-    const { status: newStatus } = await Notifications.requestPermissionsAsync();
-    if (newStatus !== 'granted') {
-      return false;
-    }
+  const { status: existingStatus } = await Notifications.getPermissionsAsync();
+  let finalStatus = existingStatus;
+
+  if (existingStatus !== 'granted') {
+    const { status } = await Notifications.requestPermissionsAsync({
+      ios: {
+        allowAlert: true,
+        allowBadge: true,
+        allowSound: true,
+      },
+    });
+    finalStatus = status;
+  }
+
+  if (finalStatus !== 'granted') {
+    return false;
   }
   return true;
 }
@@ -113,7 +123,22 @@ export async function scheduleReminderNotification(
   }
 
   if (triggerDate < new Date()) {
-    return null;
+    // If notification time is in the past, check if the actual event is in the future
+    const eventTime = new Date(start_datetime);
+    if (eventTime > new Date()) {
+      // Fallback: Notify at the event time itself if the "before" time is passed
+      // But only if the "before" time was actually calculated
+      if (type === 'one-time' && notify_before_minutes > 0) {
+        // Reset to event time
+        triggerDate.setTime(eventTime.getTime());
+        // If it's STILL in the past (unlikely if we just checked), abort
+        if (triggerDate < new Date()) return null;
+      } else {
+        return null;
+      }
+    } else {
+      return null;
+    }
   }
 
   const body = notes

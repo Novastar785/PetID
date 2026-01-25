@@ -200,6 +200,10 @@
         "invalid_date": "Invalid Date",
         "past_date_msg": "A pending reminder cannot be set to a time in the past.",
         "time_past_error": "Cannot select a time in the past for today. Setting to current time.",
+        "invalid_notification_time": "Invalid Notification Time",
+        "notification_past_error": "The calculated notification time is in the past.",
+        "interval_error": "Please enter a valid recurrence interval.",
+        "end_date_error": "End date must be after start date.",
         "not_found": "Could not load reminder.",
         "fetch_error": "Failed to fetch reminders.",
         "types": {

@@ -54,7 +54,7 @@ export default function ModernAlert({
                 <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFill} />
 
                 <Animated.View
-                    entering={ZoomIn.springify().damping(12)}
+                    entering={ZoomIn.springify().damping(20).mass(0.8)}
                     exiting={FadeOut.duration(200)}
                     style={styles.alertContainer}>
                     <BlurView intensity={80} tint="light" style={styles.alertCard}>

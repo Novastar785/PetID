@@ -200,6 +200,10 @@
         "invalid_date": "Date Invalide",
         "past_date_msg": "Impossible de définir un rappel dans le passé.",
         "time_past_error": "Heure passée pour aujourd'hui. Ajusté à l'heure actuelle.",
+        "invalid_notification_time": "Heure de notification invalide",
+        "notification_past_error": "L'heure de notification calculée est dans le passé.",
+        "interval_error": "Veuillez entrer un intervalle de récurrence valide.",
+        "end_date_error": "La date de fin doit être postérieure à la date de début.",
         "not_found": "Rappel introuvable.",
         "fetch_error": "Erreur lors de la récupération des rappels.",
         "types": {

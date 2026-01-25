@@ -212,7 +212,11 @@ export default function CreatePetScreen() {
                                 <View style={styles.modalOverlay}>
                                     <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
                                         <View style={styles.modalHeader}>
-                                            <Pressable onPress={() => setShowSpeciesPicker(false)}>
+                                            <Pressable
+                                                onPress={() => setShowSpeciesPicker(false)}
+                                                style={{ padding: 10 }}
+                                                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                            >
                                                 <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
                                             </Pressable>
                                         </View>
@@ -280,7 +284,11 @@ export default function CreatePetScreen() {
                                 <View style={styles.modalOverlay}>
                                     <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
                                         <View style={styles.modalHeader}>
-                                            <Pressable onPress={() => setShowGenderPicker(false)}>
+                                            <Pressable
+                                                onPress={() => setShowGenderPicker(false)}
+                                                style={{ padding: 10 }}
+                                                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                            >
                                                 <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
                                             </Pressable>
                                         </View>
@@ -331,11 +339,15 @@ export default function CreatePetScreen() {
                             <View style={styles.modalOverlay}>
                                 <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
                                     <View style={styles.modalHeader}>
-                                        <Pressable onPress={() => {
-                                            const formattedDate = fecha.toISOString().split('T')[0];
-                                            setFechaTexto(formattedDate);
-                                            setShowDatePicker(false);
-                                        }}>
+                                        <Pressable
+                                            onPress={() => {
+                                                const formattedDate = fecha.toISOString().split('T')[0];
+                                                setFechaTexto(formattedDate);
+                                                setShowDatePicker(false);
+                                            }}
+                                            style={{ padding: 10 }}
+                                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                        >
                                             <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
                                         </Pressable>
                                     </View>
@@ -495,13 +507,21 @@ const getStyles = (theme: 'light' | 'dark') =>
         },
         modalOverlay: {
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.5)',
+            backgroundColor: 'rgba(0,0,0,0.2)', // Much subtler dim
             justifyContent: 'flex-end',
         },
         modalContent: {
             paddingBottom: 40,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            shadowColor: "#000",
+            shadowOffset: {
+                width: 0,
+                height: -4,
+            },
+            shadowOpacity: 0.1,
+            shadowRadius: 4,
+            elevation: 5,
         },
         modalHeader: {
             alignItems: 'flex-end',

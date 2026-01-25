@@ -200,6 +200,10 @@
         "invalid_date": "Data Inválida",
         "past_date_msg": "Não pode ser no passado.",
         "time_past_error": "Hora ajustada para atual.",
+        "invalid_notification_time": "Hora de notificação inválida",
+        "notification_past_error": "A hora de notificação calculada está no passado.",
+        "interval_error": "Por favor, insira um intervalo de recorrência válido.",
+        "end_date_error": "A data de término deve ser posterior à data de início.",
         "not_found": "Não encontrado.",
         "fetch_error": "Erro ao carregar lembretes.",
         "types": {
