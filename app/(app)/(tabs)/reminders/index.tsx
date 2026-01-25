@@ -253,6 +253,8 @@ const getStyles = (theme: 'light' | 'dark') =>
     listContent: {
       padding: 20,
       paddingBottom: 120,
+      alignItems: 'center',
+      width: '100%',
     },
     sectionHeaderRow: {
       flexDirection: 'row',
@@ -260,6 +262,8 @@ const getStyles = (theme: 'light' | 'dark') =>
       alignItems: 'center',
       marginTop: 25,
       marginBottom: 15,
+      width: '100%',
+      maxWidth: 600,
     },
     sectionTitleGroup: {
       flexDirection: 'row',
@@ -302,6 +306,8 @@ const getStyles = (theme: 'light' | 'dark') =>
       shadowOpacity: 0.04,
       shadowRadius: 8,
       elevation: 2,
+      width: '100%',
+      maxWidth: 600,
     },
     statusIndicator: {
       width: 4,

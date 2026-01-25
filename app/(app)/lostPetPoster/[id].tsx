@@ -316,6 +316,9 @@ const getStyles = (theme: 'light' | 'dark') =>
       padding: 30,
       alignItems: 'center',
       justifyContent: 'center',
+      width: '100%',
+      maxWidth: 600,
+      alignSelf: 'center',
     },
     iconContainer: {
       width: 150,

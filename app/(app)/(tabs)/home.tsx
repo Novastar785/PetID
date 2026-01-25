@@ -1,7 +1,7 @@
 import ModernAlert from '@/components/ModernAlert';
 import Colors from '@/constants/Colors';
 import { database, Reminder } from '@/lib/database';
-import { presentPaywall, verifySubscription } from '@/lib/revenuecat';
+import { verifySubscription } from '@/lib/revenuecat';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -113,89 +113,64 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View style={styles.contentBody}>
-          {/* Quick Actions Title */}
-          <Text style={styles.sectionTitle}>{t('home.quick_actions')}</Text>
+        <View style={styles.contentBodyWrapper}>
+          <View style={styles.contentBody}>
+            {/* Quick Actions Title */}
+            <Text style={styles.sectionTitle}>{t('home.quick_actions')}</Text>
 
-          <View style={styles.quickActionsGrid}>
-            <Pressable
-              style={styles.actionCard}
-              onPress={() => router.push('/(app)/(tabs)/pets/addPet')}
-            >
-              <View style={[styles.actionIconCircle, { backgroundColor: '#E8F5E9' }]}>
-                <Ionicons name="add-circle" size={30} color={tintColor} />
-              </View>
-              <Text style={styles.actionLabel}>{t('home.add_pet')}</Text>
-            </Pressable>
+            <View style={styles.quickActionsGrid}>
+              <Pressable
+                style={styles.actionCard}
+                onPress={() => router.push('/(app)/(tabs)/pets/addPet')}
+              >
+                <View style={[styles.actionIconCircle, { backgroundColor: '#E8F5E9' }]}>
+                  <Ionicons name="add-circle" size={30} color={tintColor} />
+                </View>
+                <Text style={styles.actionLabel}>{t('home.add_pet')}</Text>
+              </Pressable>
 
-            <Pressable
-              style={styles.actionCard}
-              onPress={() => router.push('/(app)/(tabs)/reminders/create')}
-            >
-              <View style={[styles.actionIconCircle, { backgroundColor: '#FFF3E0' }]}>
-                <Ionicons name="alarm" size={30} color="#FF9800" />
-              </View>
-              <Text style={styles.actionLabel}>{t('home.set_task')}</Text>
-            </Pressable>
+              <Pressable
+                style={styles.actionCard}
+                onPress={() => router.push('/(app)/(tabs)/reminders/create')}
+              >
+                <View style={[styles.actionIconCircle, { backgroundColor: '#FFF3E0' }]}>
+                  <Ionicons name="alarm" size={30} color="#FF9500" />
+                </View>
+                <Text style={styles.actionLabel}>{t('home.set_task')}</Text>
+              </Pressable>
 
-            <Pressable
-              style={styles.actionCard}
-              onPress={() => {
-                if (!isPro) {
-                  setAlertConfig({
-                    visible: true,
-                    title: t('paywall.title'),
-                    message: t('paywall.unlock_pro'),
-                    type: 'info',
-                    onClose: () => {
-                      setAlertConfig(prev => ({ ...prev, visible: false }));
-                      setTimeout(async () => {
-                        try {
-                          const success = await presentPaywall();
-                          if (success) {
-                            setIsPro(true);
-                            router.push('/(app)/lostPetPoster' as any);
-                          }
-                        } catch (e) {
-                          console.error("Paywall error", e);
-                        }
-                      }, 300);
-                    },
-                    secondaryButtonText: t('common.maybe_later'),
-                    onSecondaryPress: () => setAlertConfig(prev => ({ ...prev, visible: false })),
-                  });
-                } else {
-                  router.push('/(app)/lostPetPoster' as any);
-                }
-              }}
-            >
-              <View style={[styles.actionIconCircle, { backgroundColor: '#FFEBEE' }]}>
-                <Ionicons name="megaphone" size={30} color="#F44336" />
-              </View>
-              <Text style={styles.actionLabel}>{t('home.lost_pet')}</Text>
-            </Pressable>
-          </View>
-
-          {/* Reminders Section */}
-          <View style={styles.remindersHeader}>
-            <Text style={styles.sectionTitle}>{t('home.upcoming_tasks')}</Text>
-            <Pressable onPress={() => router.push('/(app)/(tabs)/reminders')}>
-              <Text style={styles.seeAllText}>{t('home.see_all')}</Text>
-            </Pressable>
-          </View>
-
-          {reminders.length > 0 ? (
-            reminders.map((r) => (
-              <ReminderRow key={r.id} reminder={r} styles={styles} />
-            ))
-          ) : (
-            <View style={styles.emptyCard}>
-              <BlurView intensity={20} tint="light" style={styles.emptyBlur}>
-                <Ionicons name="calendar-clear-outline" size={48} color="#CCC" />
-                <Text style={styles.emptyText}>{t('home.no_tasks')}</Text>
-              </BlurView>
+              <Pressable
+                style={styles.actionCard}
+                onPress={() => router.push('/(app)/lostPetPoster' as any)}
+              >
+                <View style={[styles.actionIconCircle, { backgroundColor: '#FFEBEE' }]}>
+                  <Ionicons name="megaphone" size={30} color="#F44336" />
+                </View>
+                <Text style={styles.actionLabel}>{t('home.lost_pet')}</Text>
+              </Pressable>
             </View>
-          )}
+
+            {/* Reminders Section */}
+            <View style={styles.remindersHeader}>
+              <Text style={styles.sectionTitle}>{t('home.upcoming_tasks')}</Text>
+              <Pressable onPress={() => router.push('/(app)/(tabs)/reminders')}>
+                <Text style={styles.seeAllText}>{t('home.see_all')}</Text>
+              </Pressable>
+            </View>
+
+            {reminders.length > 0 ? (
+              reminders.map((r) => (
+                <ReminderRow key={r.id} reminder={r} styles={styles} />
+              ))
+            ) : (
+              <View style={styles.emptyCard}>
+                <BlurView intensity={20} tint="light" style={styles.emptyBlur}>
+                  <Ionicons name="calendar-clear-outline" size={48} color="#CCC" />
+                  <Text style={styles.emptyText}>{t('home.no_tasks')}</Text>
+                </BlurView>
+              </View>
+            )}
+          </View>
         </View>
 
         {/* Extra spacing for the floating tab bar */}
@@ -343,9 +318,15 @@ const getStyles = (theme: 'light' | 'dark') =>
       marginLeft: 6,
       fontSize: 14,
     },
+    contentBodyWrapper: {
+      alignItems: 'center',
+      width: '100%',
+    },
     contentBody: {
       paddingHorizontal: 20,
       marginTop: 25,
+      width: '100%',
+      maxWidth: 600, // Centered on tablets
     },
     sectionTitle: {
       fontSize: 20,

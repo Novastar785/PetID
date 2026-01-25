@@ -1,7 +1,6 @@
 import { Text } from '@/components/Themed';
 import Colors from '@/constants/Colors';
 import { database } from '@/lib/database';
-import { manageSubscription, presentPaywall } from '@/lib/revenuecat';
 import { Ionicons } from '@expo/vector-icons';
 import { Link, router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
@@ -93,148 +92,98 @@ export default function ProfileScreen() {
 
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ paddingBottom: 100 }} // Extra space for tab bar
+        contentContainerStyle={{ paddingBottom: 100, alignItems: 'center' }} // Centered for tablets
       >
-        <View style={styles.avatarContainer}>
-          <View style={styles.avatar}>
-            {profile?.foto_url ? (
-              <Image
-                source={{ uri: profile.foto_url }}
-                style={styles.avatarImage}
-              />
-            ) : (
-              <Text style={styles.avatarLetter}>
-                {(profile?.name || '?').charAt(0).toUpperCase()}
-              </Text>
-            )}
+        <View style={{ width: '100%', maxWidth: 600 }}>
+          <View style={styles.avatarContainer}>
+            <View style={styles.avatar}>
+              {profile?.foto_url ? (
+                <Image
+                  source={{ uri: profile.foto_url }}
+                  style={styles.avatarImage}
+                />
+              ) : (
+                <Text style={styles.avatarLetter}>
+                  {(profile?.name || '?').charAt(0).toUpperCase()}
+                </Text>
+              )}
+            </View>
+          </View>
+
+          <Text style={styles.title}>
+            {profile?.name ? `${profile.name} ${profile.last_name || ''}` : profile?.contact_email || t('profile.new_user')}
+          </Text>
+
+          <Text style={styles.sectionHeader}>{t('profile.personal_info_title')}</Text>
+          <View style={styles.sectionCard}>
+            <Link href="/editProfile" asChild>
+              <Pressable style={[styles.cardRow, { borderBottomWidth: 0 }]}>
+                <View style={styles.iconCircle}>
+                  <Ionicons name="person-circle-outline" size={24} color="#007AFF" />
+                </View>
+                <View style={styles.rowTextContainer}>
+                  <Text style={styles.rowTitle}>{t('profile.edit_profile')}</Text>
+                  <Text style={styles.rowSubtitle}>{t('profile.edit_profile_desc')}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color="#666" />
+              </Pressable>
+            </Link>
+          </View>
+
+          <Text style={styles.sectionHeader}>{t('profile.legal_help_title')}</Text>
+          <View style={styles.sectionCard}>
+            {/* Privacy Policy */}
+            <Link href="/(app)/privacy" asChild>
+              <Pressable style={styles.cardRow}>
+                <View style={styles.iconCircle}>
+                  <Ionicons name="lock-closed-outline" size={24} color="#00C7BE" />
+                </View>
+                <View style={styles.rowTextContainer}>
+                  <Text style={styles.rowTitle}>{t('legal.privacy_title')}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color="#666" />
+              </Pressable>
+            </Link>
+
+            {/* Terms of Service */}
+            <Link href="/(app)/terms" asChild>
+              <Pressable style={styles.cardRow}>
+                <View style={styles.iconCircle}>
+                  <Ionicons name="document-text-outline" size={24} color="#FF9500" />
+                </View>
+                <View style={styles.rowTextContainer}>
+                  <Text style={styles.rowTitle}>{t('legal.terms_title')}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color="#666" />
+              </Pressable>
+            </Link>
+
+            {/* Help & Support */}
+            <Pressable style={styles.cardRow} onPress={() => {
+              const Linking = require('react-native').Linking;
+              Linking.openURL('mailto:info@rizzflows.com');
+            }}>
+              <View style={styles.iconCircle}>
+                <Ionicons name="help-circle-outline" size={24} color="#FF2D55" />
+              </View>
+              <View style={styles.rowTextContainer}>
+                <Text style={styles.rowTitle}>{t('profile.help_support')}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#666" />
+            </Pressable>
+
+            {/* Delete Account */}
+            <Pressable style={[styles.cardRow, { borderBottomWidth: 0 }]} onPress={attemptDelete}>
+              <View style={styles.iconCircle}>
+                <Ionicons name="trash-outline" size={24} color="#FF3B30" />
+              </View>
+              <View style={styles.rowTextContainer}>
+                <Text style={styles.rowTitle}>{t('profile.delete_account')}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#666" />
+            </Pressable>
           </View>
         </View>
-
-        <Text style={styles.title}>
-          {profile?.name ? `${profile.name} ${profile.last_name || ''}` : profile?.contact_email || t('profile.new_user')}
-        </Text>
-
-        <Text style={styles.sectionHeader}>{t('profile.personal_info_title')}</Text>
-        <View style={styles.sectionCard}>
-          <Link href="/editProfile" asChild>
-            <Pressable style={[styles.cardRow, { borderBottomWidth: 0 }]}>
-              <View style={styles.iconCircle}>
-                <Ionicons name="person-circle-outline" size={24} color="#007AFF" />
-              </View>
-              <View style={styles.rowTextContainer}>
-                <Text style={styles.rowTitle}>{t('profile.edit_profile')}</Text>
-                <Text style={styles.rowSubtitle}>{t('profile.edit_profile_desc')}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color="#666" />
-            </Pressable>
-          </Link>
-        </View>
-
-        <Text style={styles.sectionHeader}>{t('profile.manage_subscription_title')}</Text>
-        <View style={styles.sectionCard}>
-          {/* Manage Subscription */}
-          <Pressable style={styles.cardRow} onPress={manageSubscription}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="card-outline" size={24} color={tintColor} />
-            </View>
-            <View style={styles.rowTextContainer}>
-              <Text style={styles.rowTitle}>{t('paywall.manage_subscription')}</Text>
-              <Text style={styles.rowSubtitle}>{t('profile.manage_subscription_desc')}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color="#666" />
-          </Pressable>
-
-          {/* Upgrade Plan */}
-          <Pressable style={styles.cardRow} onPress={() => presentPaywall()}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="rocket-outline" size={24} color="#A020F0" />
-            </View>
-            <View style={styles.rowTextContainer}>
-              <Text style={styles.rowTitle}>{t('paywall.upgrade_plan')}</Text>
-              <Text style={styles.rowSubtitle}>{t('paywall.unlock_pro')}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color="#666" />
-          </Pressable>
-
-          {/* Restore Purchases */}
-          <Pressable style={[styles.cardRow, { borderBottomWidth: 0 }]} onPress={async () => {
-            try {
-              const { restorePurchases } = require('@/lib/revenuecat');
-              const success = await restorePurchases();
-              if (success) {
-                Alert.alert(t('common.success'), t('paywall.restore_success'));
-              } else {
-                Alert.alert(t('common.error'), t('paywall.restore_error'));
-              }
-            } catch (e) {
-              Alert.alert(t('common.error'), t('paywall.restore_error'));
-            }
-          }}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="sync-outline" size={24} color="#34C759" />
-            </View>
-            <View style={styles.rowTextContainer}>
-              <Text style={styles.rowTitle}>{t('paywall.restore')}</Text>
-              <Text style={styles.rowSubtitle}>{t('paywall.restore_desc')}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color="#666" />
-          </Pressable>
-        </View>
-
-        <Text style={styles.sectionHeader}>{t('profile.legal_help_title')}</Text>
-        <View style={styles.sectionCard}>
-          {/* Privacy Policy */}
-          <Link href="/(app)/privacy" asChild>
-            <Pressable style={styles.cardRow}>
-              <View style={styles.iconCircle}>
-                <Ionicons name="lock-closed-outline" size={24} color="#00C7BE" />
-              </View>
-              <View style={styles.rowTextContainer}>
-                <Text style={styles.rowTitle}>{t('legal.privacy_title')}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color="#666" />
-            </Pressable>
-          </Link>
-
-          {/* Terms of Service */}
-          <Link href="/(app)/terms" asChild>
-            <Pressable style={styles.cardRow}>
-              <View style={styles.iconCircle}>
-                <Ionicons name="document-text-outline" size={24} color="#FF9500" />
-              </View>
-              <View style={styles.rowTextContainer}>
-                <Text style={styles.rowTitle}>{t('legal.terms_title')}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color="#666" />
-            </Pressable>
-          </Link>
-
-          {/* Help & Support */}
-          <Pressable style={styles.cardRow} onPress={() => {
-            const Linking = require('react-native').Linking;
-            Linking.openURL('mailto:info@rizzflows.com');
-          }}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="help-circle-outline" size={24} color="#FF2D55" />
-            </View>
-            <View style={styles.rowTextContainer}>
-              <Text style={styles.rowTitle}>{t('profile.help_support')}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color="#666" />
-          </Pressable>
-
-          {/* Delete Account */}
-          <Pressable style={[styles.cardRow, { borderBottomWidth: 0 }]} onPress={attemptDelete}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="trash-outline" size={24} color="#FF3B30" />
-            </View>
-            <View style={styles.rowTextContainer}>
-              <Text style={styles.rowTitle}>{t('profile.delete_account')}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color="#666" />
-          </Pressable>
-        </View>
-
       </ScrollView>
 
       {/* --- Delete Confirmation Modal --- */}

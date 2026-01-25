@@ -57,6 +57,13 @@ export default function AppLayout() {
             headerShown: false,
           }}
         />
+        <Stack.Screen
+          name="paywall"
+          options={{
+            presentation: 'transparentModal',
+            headerShown: false,
+          }}
+        />
       </Stack>
     </>
   );

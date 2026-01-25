@@ -2,7 +2,7 @@ import ModernAlert from '@/components/ModernAlert';
 import { Text, View } from '@/components/Themed';
 import Colors from '@/constants/Colors';
 import { database } from '@/lib/database';
-import { presentPaywall, verifySubscription } from '@/lib/revenuecat';
+import { verifySubscription } from '@/lib/revenuecat';
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router } from 'expo-router';
@@ -57,22 +57,6 @@ export default function AddPetChoiceScreen() {
   }, []);
 
   const checkLimitAndNavigate = async (action: () => void) => {
-    if (petCount >= 1 && !isPro) {
-      setAlertConfig({
-        visible: true,
-        title: t('paywall.title'),
-        message: t('paywall.unlock_pro'),
-        type: 'info',
-        onClose: async () => {
-          setAlertConfig(prev => ({ ...prev, visible: false }));
-          const success = await presentPaywall();
-          if (success) setIsPro(true);
-        },
-        secondaryButtonText: t('common.maybe_later'),
-        onSecondaryPress: () => setAlertConfig(prev => ({ ...prev, visible: false })),
-      });
-      return;
-    }
     action();
   };
   const colorScheme = useColorScheme() ?? 'light';
@@ -90,23 +74,6 @@ export default function AddPetChoiceScreen() {
         title: t('pets.invalid_code'),
         message: t('pets.invalid_code_msg'),
         type: 'error',
-      });
-      return;
-    }
-
-    if (petCount >= 1 && !isPro) {
-      setAlertConfig({
-        visible: true,
-        title: t('paywall.title'),
-        message: t('paywall.unlock_pro'),
-        type: 'info',
-        onClose: async () => {
-          setAlertConfig(prev => ({ ...prev, visible: false }));
-          const success = await presentPaywall();
-          if (success) setIsPro(true);
-        },
-        secondaryButtonText: t('common.maybe_later'),
-        onSecondaryPress: () => setAlertConfig(prev => ({ ...prev, visible: false })),
       });
       return;
     }
@@ -150,22 +117,6 @@ export default function AddPetChoiceScreen() {
   };
 
   const startScanning = async () => {
-    if (petCount >= 1 && !isPro) {
-      setAlertConfig({
-        visible: true,
-        title: t('paywall.title'),
-        message: t('paywall.unlock_pro'),
-        type: 'info',
-        onClose: async () => {
-          setAlertConfig(prev => ({ ...prev, visible: false }));
-          const success = await presentPaywall();
-          if (success) setIsPro(true);
-        },
-        secondaryButtonText: t('common.maybe_later'),
-        onSecondaryPress: () => setAlertConfig(prev => ({ ...prev, visible: false })),
-      });
-      return;
-    }
     try {
       let currentPermission = permission;
 

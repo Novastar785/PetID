@@ -61,32 +61,34 @@ export default function SelectPetScreen() {
       </View>
 
       <View style={styles.container}>
-        <Text style={styles.infoText}>
-          {t('care.poster_select_pet')}
-        </Text>
-        <FlatList
-          data={pets}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <Pressable
-              style={styles.petItem}
-              onPress={() => router.push(`/(app)/lostPetPoster/${item.id}` as any)}
-            >
-              <View style={styles.petIconCircle}>
-                <Ionicons name="paw" size={24} color={tintColor} />
+        <View style={{ width: '100%', maxWidth: 600 }}>
+          <Text style={styles.infoText}>
+            {t('care.poster_select_pet')}
+          </Text>
+          <FlatList
+            data={pets}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <Pressable
+                style={styles.petItem}
+                onPress={() => router.push(`/(app)/lostPetPoster/${item.id}` as any)}
+              >
+                <View style={styles.petIconCircle}>
+                  <Ionicons name="paw" size={24} color={tintColor} />
+                </View>
+                <Text style={styles.petName}>{item.nombre}</Text>
+                <Ionicons name="chevron-forward" size={20} color="#CCC" />
+              </Pressable>
+            )}
+            ListEmptyComponent={() => (
+              <View style={styles.emptyContainer}>
+                <Ionicons name="paw-outline" size={60} color="#E0E0E0" />
+                <Text style={styles.emptyText}>{t('care.no_pets_found')}</Text>
               </View>
-              <Text style={styles.petName}>{item.nombre}</Text>
-              <Ionicons name="chevron-forward" size={20} color="#CCC" />
-            </Pressable>
-          )}
-          ListEmptyComponent={() => (
-            <View style={styles.emptyContainer}>
-              <Ionicons name="paw-outline" size={60} color="#E0E0E0" />
-              <Text style={styles.emptyText}>{t('care.no_pets_found')}</Text>
-            </View>
-          )}
-          contentContainerStyle={{ paddingBottom: 100 }}
-        />
+            )}
+            contentContainerStyle={{ paddingBottom: 100 }}
+          />
+        </View>
       </View>
     </View>
   );
@@ -124,6 +126,7 @@ const getStyles = (theme: 'light' | 'dark') =>
     container: {
       flex: 1,
       padding: 25,
+      alignItems: 'center',
     },
     infoText: {
       fontSize: 16,

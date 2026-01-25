@@ -158,227 +158,232 @@ export default function CreatePetScreen() {
             <KeyboardAvoidingView
                 style={{ flex: 1 }}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-                <ScrollView style={styles.container}>
-                    <View style={styles.header}>
-                        <Pressable onPress={() => router.back()} style={styles.backButton}>
-                            <Ionicons name="chevron-back" size={28} color={Colors[colorScheme].text} />
-                        </Pressable>
-                        <Text style={styles.title}>{t('pets.create.title')}</Text>
-                        <View style={{ width: 24 }} />
-                    </View>
-
-                    <View style={styles.avatarContainer}>
-                        <Pressable style={styles.avatar} onPress={pickImage}>
-                            {localImage ? (
-                                <Image
-                                    source={{ uri: localImage.uri }}
-                                    style={styles.avatarImage}
-                                />
-                            ) : (
-                                <Ionicons name="paw" size={60} color={tintColor} />
-                            )}
-                            <View style={styles.cameraButton}>
-                                <Text style={styles.cameraIcon}>📷</Text>
-                            </View>
-                        </Pressable>
-                    </View>
-
-                    <Text style={styles.label}>{t('pets.create.name_label')} *</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder={t('pets.create.name_ph')}
-                        placeholderTextColor={placeholderColor}
-                        value={nombre}
-                        onChangeText={setNombre}
-                    />
-
-                    <Text style={styles.label}>{t('pets.create.species_label')} *</Text>
-                    {Platform.OS === 'ios' ? (
-                        <>
-                            <Pressable
-                                style={styles.input}
-                                onPress={() => setShowSpeciesPicker(true)}
-                            >
-                                <Text style={{ fontSize: 16, color: Colors[colorScheme].text }}>
-                                    {especie === 'Cat' ? t('pets.create.cat') : t('pets.create.dog')}
-                                </Text>
+                <ScrollView
+                    style={styles.container}
+                    contentContainerStyle={{ paddingBottom: 100, alignItems: 'center' }} // Centered for tablets
+                >
+                    <View style={{ width: '100%', maxWidth: 600 }}>
+                        <View style={styles.header}>
+                            <Pressable onPress={() => router.back()} style={styles.backButton}>
+                                <Ionicons name="chevron-back" size={28} color={Colors[colorScheme].text} />
                             </Pressable>
-                            <Modal
-                                animationType="slide"
-                                transparent={true}
-                                visible={showSpeciesPicker}
-                                onRequestClose={() => setShowSpeciesPicker(false)}
-                            >
-                                <View style={styles.modalOverlay}>
-                                    <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
-                                        <View style={styles.modalHeader}>
-                                            <Pressable
-                                                onPress={() => setShowSpeciesPicker(false)}
-                                                style={{ padding: 10 }}
-                                                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                                            >
-                                                <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
-                                            </Pressable>
-                                        </View>
-                                        <Picker
-                                            selectedValue={especie}
-                                            onValueChange={(itemValue) => setEspecie(itemValue as Especie)}
-                                            style={{ width: '100%', height: 200 }}
-                                        >
-                                            <Picker.Item label={t('pets.create.cat')} value="Cat" />
-                                            <Picker.Item label={t('pets.create.dog')} value="Dog" />
-                                        </Picker>
-                                    </View>
-                                </View>
-                            </Modal>
-                        </>
-                    ) : (
-                        <View style={styles.pickerContainer}>
-                            <Picker
-                                selectedValue={especie}
-                                onValueChange={(itemValue) => setEspecie(itemValue as Especie)}
-                                style={styles.picker}
-                                dropdownIconColor={pickerColor}>
-                                <Picker.Item label={t('pets.create.cat')} value="Cat" />
-                                <Picker.Item label={t('pets.create.dog')} value="Dog" />
-                            </Picker>
+                            <Text style={styles.title}>{t('pets.create.title')}</Text>
+                            <View style={{ width: 24 }} />
                         </View>
-                    )}
 
-                    <Text style={styles.label}>{t('pets.create.notes_label')}</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder={t('common.optional', 'Optional...')}
-                        placeholderTextColor={placeholderColor}
-                        value={notas}
-                        onChangeText={setNotas}
-                        multiline
-                    />
-
-                    <Text style={styles.label}>{t('pets.create.chip_label')}</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder={t('common.optional', 'Optional...')}
-                        placeholderTextColor={placeholderColor}
-                        value={numeroChip}
-                        onChangeText={setNumeroChip}
-                    />
-
-                    <Text style={styles.label}>{t('pets.create.gender_label')}</Text>
-                    {Platform.OS === 'ios' ? (
-                        <>
-                            <Pressable
-                                style={styles.input}
-                                onPress={() => setShowGenderPicker(true)}
-                            >
-                                <Text style={{ fontSize: 16, color: genero ? Colors[colorScheme].text : placeholderColor }}>
-                                    {genero === 'Male' ? t('pets.create.male') : genero === 'Female' ? t('pets.create.female') : t('pets.create.select_gender')}
-                                </Text>
-                            </Pressable>
-                            <Modal
-                                animationType="slide"
-                                transparent={true}
-                                visible={showGenderPicker}
-                                onRequestClose={() => setShowGenderPicker(false)}
-                            >
-                                <View style={styles.modalOverlay}>
-                                    <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
-                                        <View style={styles.modalHeader}>
-                                            <Pressable
-                                                onPress={() => setShowGenderPicker(false)}
-                                                style={{ padding: 10 }}
-                                                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                                            >
-                                                <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
-                                            </Pressable>
-                                        </View>
-                                        <Picker
-                                            selectedValue={genero}
-                                            onValueChange={(itemValue) => setGenero(itemValue as Genero)}
-                                            style={{ width: '100%', height: 200 }}
-                                        >
-                                            <Picker.Item label={t('pets.create.select_gender')} value={null} />
-                                            <Picker.Item label={t('pets.create.male')} value="Male" />
-                                            <Picker.Item label={t('pets.create.female')} value="Female" />
-                                        </Picker>
-                                    </View>
-                                </View>
-                            </Modal>
-                        </>
-                    ) : (
-                        <View style={styles.pickerContainer}>
-                            <Picker
-                                selectedValue={genero}
-                                onValueChange={(itemValue) => setGenero(itemValue as Genero)}
-                                style={styles.picker}
-                                dropdownIconColor={pickerColor}>
-                                <Picker.Item label={t('pets.create.select_gender')} value={undefined} />
-                                <Picker.Item label={t('pets.create.male')} value="Male" />
-                                <Picker.Item label={t('pets.create.female')} value="Female" />
-                            </Picker>
-                        </View>
-                    )}
-
-                    <Text style={styles.label}>{t('pets.create.birth_label')}</Text>
-                    <Pressable
-                        style={styles.input}
-                        onPress={() => setShowDatePicker(true)}>
-                        <Text style={[styles.dateText, !fechaTexto && { color: placeholderColor }]}>
-                            {fechaTexto || t('pets.create.select_date')}
-                        </Text>
-                    </Pressable>
-
-                    {/* Date Picker Handling */}
-                    {Platform.OS === 'ios' ? (
-                        <Modal
-                            animationType="slide"
-                            transparent={true}
-                            visible={showDatePicker}
-                            onRequestClose={() => setShowDatePicker(false)}
-                        >
-                            <View style={styles.modalOverlay}>
-                                <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
-                                    <View style={styles.modalHeader}>
-                                        <Pressable
-                                            onPress={() => {
-                                                const formattedDate = fecha.toISOString().split('T')[0];
-                                                setFechaTexto(formattedDate);
-                                                setShowDatePicker(false);
-                                            }}
-                                            style={{ padding: 10 }}
-                                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                                        >
-                                            <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
-                                        </Pressable>
-                                    </View>
-                                    <DateTimePicker
-                                        value={fecha}
-                                        mode="date"
-                                        display="spinner"
-                                        onChange={(e, d) => d && setFecha(d)}
-                                        style={{ height: 200 }}
-                                        textColor={Colors[colorScheme].text}
+                        <View style={styles.avatarContainer}>
+                            <Pressable style={styles.avatar} onPress={pickImage}>
+                                {localImage ? (
+                                    <Image
+                                        source={{ uri: localImage.uri }}
+                                        style={styles.avatarImage}
                                     />
+                                ) : (
+                                    <Ionicons name="paw" size={60} color={tintColor} />
+                                )}
+                                <View style={styles.cameraButton}>
+                                    <Text style={styles.cameraIcon}>📷</Text>
                                 </View>
+                            </Pressable>
+                        </View>
+
+                        <Text style={styles.label}>{t('pets.create.name_label')} *</Text>
+                        <TextInput
+                            style={styles.input}
+                            placeholder={t('pets.create.name_ph')}
+                            placeholderTextColor={placeholderColor}
+                            value={nombre}
+                            onChangeText={setNombre}
+                        />
+
+                        <Text style={styles.label}>{t('pets.create.species_label')} *</Text>
+                        {Platform.OS === 'ios' ? (
+                            <>
+                                <Pressable
+                                    style={styles.input}
+                                    onPress={() => setShowSpeciesPicker(true)}
+                                >
+                                    <Text style={{ fontSize: 16, color: Colors[colorScheme].text }}>
+                                        {especie === 'Cat' ? t('pets.create.cat') : t('pets.create.dog')}
+                                    </Text>
+                                </Pressable>
+                                <Modal
+                                    animationType="slide"
+                                    transparent={true}
+                                    visible={showSpeciesPicker}
+                                    onRequestClose={() => setShowSpeciesPicker(false)}
+                                >
+                                    <View style={styles.modalOverlay}>
+                                        <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                                            <View style={styles.modalHeader}>
+                                                <Pressable
+                                                    onPress={() => setShowSpeciesPicker(false)}
+                                                    style={{ padding: 10 }}
+                                                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                                >
+                                                    <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                                                </Pressable>
+                                            </View>
+                                            <Picker
+                                                selectedValue={especie}
+                                                onValueChange={(itemValue) => setEspecie(itemValue as Especie)}
+                                                style={{ width: '100%', height: 200 }}
+                                            >
+                                                <Picker.Item label={t('pets.create.cat')} value="Cat" />
+                                                <Picker.Item label={t('pets.create.dog')} value="Dog" />
+                                            </Picker>
+                                        </View>
+                                    </View>
+                                </Modal>
+                            </>
+                        ) : (
+                            <View style={styles.pickerContainer}>
+                                <Picker
+                                    selectedValue={especie}
+                                    onValueChange={(itemValue) => setEspecie(itemValue as Especie)}
+                                    style={styles.picker}
+                                    dropdownIconColor={pickerColor}>
+                                    <Picker.Item label={t('pets.create.cat')} value="Cat" />
+                                    <Picker.Item label={t('pets.create.dog')} value="Dog" />
+                                </Picker>
                             </View>
-                        </Modal>
-                    ) : (
-                        showDatePicker && (
-                            <DateTimePicker
-                                value={fecha}
-                                mode="date"
-                                display="default"
-                                onChange={onDateChange}
-                            />
-                        )
-                    )}
+                        )}
 
-                    <Pressable style={styles.button} onPress={handleAddPet}>
-                        <Text style={styles.buttonText}>{t('pets.create.save_btn')}</Text>
-                    </Pressable>
+                        <Text style={styles.label}>{t('pets.create.notes_label')}</Text>
+                        <TextInput
+                            style={styles.input}
+                            placeholder={t('common.optional', 'Optional...')}
+                            placeholderTextColor={placeholderColor}
+                            value={notas}
+                            onChangeText={setNotas}
+                            multiline
+                        />
 
-                    {/* Spacer for floating tab bar */}
-                    <View style={{ height: 120 }} />
+                        <Text style={styles.label}>{t('pets.create.chip_label')}</Text>
+                        <TextInput
+                            style={styles.input}
+                            placeholder={t('common.optional', 'Optional...')}
+                            placeholderTextColor={placeholderColor}
+                            value={numeroChip}
+                            onChangeText={setNumeroChip}
+                        />
+
+                        <Text style={styles.label}>{t('pets.create.gender_label')}</Text>
+                        {Platform.OS === 'ios' ? (
+                            <>
+                                <Pressable
+                                    style={styles.input}
+                                    onPress={() => setShowGenderPicker(true)}
+                                >
+                                    <Text style={{ fontSize: 16, color: genero ? Colors[colorScheme].text : placeholderColor }}>
+                                        {genero === 'Male' ? t('pets.create.male') : genero === 'Female' ? t('pets.create.female') : t('pets.create.select_gender')}
+                                    </Text>
+                                </Pressable>
+                                <Modal
+                                    animationType="slide"
+                                    transparent={true}
+                                    visible={showGenderPicker}
+                                    onRequestClose={() => setShowGenderPicker(false)}
+                                >
+                                    <View style={styles.modalOverlay}>
+                                        <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                                            <View style={styles.modalHeader}>
+                                                <Pressable
+                                                    onPress={() => setShowGenderPicker(false)}
+                                                    style={{ padding: 10 }}
+                                                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                                >
+                                                    <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                                                </Pressable>
+                                            </View>
+                                            <Picker
+                                                selectedValue={genero}
+                                                onValueChange={(itemValue) => setGenero(itemValue as Genero)}
+                                                style={{ width: '100%', height: 200 }}
+                                            >
+                                                <Picker.Item label={t('pets.create.select_gender')} value={null} />
+                                                <Picker.Item label={t('pets.create.male')} value="Male" />
+                                                <Picker.Item label={t('pets.create.female')} value="Female" />
+                                            </Picker>
+                                        </View>
+                                    </View>
+                                </Modal>
+                            </>
+                        ) : (
+                            <View style={styles.pickerContainer}>
+                                <Picker
+                                    selectedValue={genero}
+                                    onValueChange={(itemValue) => setGenero(itemValue as Genero)}
+                                    style={styles.picker}
+                                    dropdownIconColor={pickerColor}>
+                                    <Picker.Item label={t('pets.create.select_gender')} value={undefined} />
+                                    <Picker.Item label={t('pets.create.male')} value="Male" />
+                                    <Picker.Item label={t('pets.create.female')} value="Female" />
+                                </Picker>
+                            </View>
+                        )}
+
+                        <Text style={styles.label}>{t('pets.create.birth_label')}</Text>
+                        <Pressable
+                            style={styles.input}
+                            onPress={() => setShowDatePicker(true)}>
+                            <Text style={[styles.dateText, !fechaTexto && { color: placeholderColor }]}>
+                                {fechaTexto || t('pets.create.select_date')}
+                            </Text>
+                        </Pressable>
+
+                        {/* Date Picker Handling */}
+                        {Platform.OS === 'ios' ? (
+                            <Modal
+                                animationType="slide"
+                                transparent={true}
+                                visible={showDatePicker}
+                                onRequestClose={() => setShowDatePicker(false)}
+                            >
+                                <View style={styles.modalOverlay}>
+                                    <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                                        <View style={styles.modalHeader}>
+                                            <Pressable
+                                                onPress={() => {
+                                                    const formattedDate = fecha.toISOString().split('T')[0];
+                                                    setFechaTexto(formattedDate);
+                                                    setShowDatePicker(false);
+                                                }}
+                                                style={{ padding: 10 }}
+                                                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                            >
+                                                <Text style={{ color: tintColor, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                                            </Pressable>
+                                        </View>
+                                        <DateTimePicker
+                                            value={fecha}
+                                            mode="date"
+                                            display="spinner"
+                                            onChange={(e, d) => d && setFecha(d)}
+                                            style={{ height: 200 }}
+                                            textColor={Colors[colorScheme].text}
+                                        />
+                                    </View>
+                                </View>
+                            </Modal>
+                        ) : (
+                            showDatePicker && (
+                                <DateTimePicker
+                                    value={fecha}
+                                    mode="date"
+                                    display="default"
+                                    onChange={onDateChange}
+                                />
+                            )
+                        )}
+
+                        <Pressable style={styles.button} onPress={handleAddPet}>
+                            <Text style={styles.buttonText}>{t('pets.create.save_btn')}</Text>
+                        </Pressable>
+
+                        {/* Spacer for floating tab bar */}
+                        <View style={{ height: 120 }} />
+                    </View>
                 </ScrollView>
             </KeyboardAvoidingView>
 
@@ -394,7 +399,7 @@ export default function CreatePetScreen() {
                     setAlertConfig((prev) => ({ ...prev, visible: false }));
                 }}
             />
-        </SafeAreaView>
+        </SafeAreaView >
     );
 }
 

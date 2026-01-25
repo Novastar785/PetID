@@ -2,7 +2,7 @@
   "expo": {
     "name": "PetID",
     "slug": "PetID",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "assets/images/icon.png",
     "scheme": "petid",
@@ -14,9 +14,9 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "com.adsegom.petid",
-      "buildNumber": "5",
+      "buildNumber": "6",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleLocalizations": [
@@ -24,7 +24,11 @@
           "es",
           "fr",
           "pt",
-          "de"
+          "de",
+          "hi",
+          "ru",
+          "ar",
+          "bn"
         ],
         "NSCameraUsageDescription": "PetID needs access to your camera to scan QR codes and take photos of your pets.",
         "NSPhotoLibraryUsageDescription": "PetID needs access to your photos to let you set profile pictures for your pets.",
@@ -37,7 +41,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.adsegom.petid",
-      "versionCode": 5,
+      "versionCode": 6,
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "permissions": [

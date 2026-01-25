@@ -1,6 +1,6 @@
 import Colors from '@/constants/Colors';
 import { database } from '@/lib/database';
-import { getAppUserID, presentPaywall, restorePurchases } from '@/lib/revenuecat';
+import { getAppUserID, restorePurchases } from '@/lib/revenuecat';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
@@ -125,9 +125,6 @@ export default function WelcomeScreen() {
 
             await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
-            // Show RevenueCat Paywall
-            await presentPaywall();
-
             router.replace('/(app)/(tabs)/home' as any);
         } catch (e: any) {
             console.error(e);
@@ -139,42 +136,44 @@ export default function WelcomeScreen() {
 
     const renderSlide = ({ item }: { item: typeof ONBOARDING_STEPS[0] }) => {
         return (
-            <View style={{ width, padding: 40, alignItems: 'center', justifyContent: 'center' }}>
-                <Animated.View
-                    entering={ZoomIn.springify()}
-                    style={[
-                        styles.onboardingIconCircle,
-                        item.lottie
-                            ? { backgroundColor: 'transparent', shadowOpacity: 0, elevation: 0 }
-                            : { backgroundColor: item.color }
+            <View style={{ width, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: '100%', maxWidth: 500, padding: 40, alignItems: 'center' }}>
+                    <Animated.View
+                        entering={ZoomIn.springify()}
+                        style={[
+                            styles.onboardingIconCircle,
+                            item.lottie
+                                ? { backgroundColor: 'transparent', shadowOpacity: 0, elevation: 0 }
+                                : { backgroundColor: item.color }
 
-                    ]}>
-                    {item.lottie ? (
-                        <LottieView
-                            source={typeof item.lottie === 'string' ? { uri: item.lottie } : item.lottie}
-                            autoPlay
-                            loop
-                            style={{ width: 280, height: 280 }}
-                        />
-                    ) : (
-                        <Ionicons name={item.icon} size={80} color="white" />
-                    )}
-                </Animated.View>
-                <Animated.View
-                    entering={FadeInDown.delay(200).springify()}
-                    style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 15 }}>
-                    <Text style={[styles.onboardingTitle, { marginBottom: 0 }]}>
-                        {item.title}
-                    </Text>
-                    {item.id === '3' && (
-                        <Ionicons name="people" size={32} color={item.color} style={{ marginLeft: 10 }} />
-                    )}
-                </Animated.View>
-                <Animated.Text
-                    entering={FadeInDown.delay(300).springify()}
-                    style={styles.onboardingDesc}>
-                    {item.description}
-                </Animated.Text>
+                        ]}>
+                        {item.lottie ? (
+                            <LottieView
+                                source={typeof item.lottie === 'string' ? { uri: item.lottie } : item.lottie}
+                                autoPlay
+                                loop
+                                style={{ width: 280, height: 280 }}
+                            />
+                        ) : (
+                            <Ionicons name={item.icon} size={80} color="white" />
+                        )}
+                    </Animated.View>
+                    <Animated.View
+                        entering={FadeInDown.delay(200).springify()}
+                        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 15 }}>
+                        <Text style={[styles.onboardingTitle, { marginBottom: 0 }]}>
+                            {item.title}
+                        </Text>
+                        {item.id === '3' && (
+                            <Ionicons name="people" size={32} color={item.color} style={{ marginLeft: 10 }} />
+                        )}
+                    </Animated.View>
+                    <Animated.Text
+                        entering={FadeInDown.delay(300).springify()}
+                        style={styles.onboardingDesc}>
+                        {item.description}
+                    </Animated.Text>
+                </View>
             </View>
         );
     };
@@ -247,11 +246,11 @@ export default function WelcomeScreen() {
                 style={styles.flex}
             >
                 <ScrollView
-                    contentContainerStyle={{ flexGrow: 1 }}
+                    contentContainerStyle={{ flexGrow: 1, alignItems: 'center' }} // Centered for tablets
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator={false}
                 >
-                    <View style={styles.container}>
+                    <View style={[styles.container, { width: '100%', maxWidth: 500 }]}>
                         <View style={styles.header}>
                             <Animated.View
                                 entering={ZoomIn.duration(800).springify()}

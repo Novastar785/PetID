@@ -2,7 +2,7 @@ import ModernAlert from '@/components/ModernAlert';
 import { useThemeColor } from '@/components/Themed';
 import Colors from '@/constants/Colors';
 import { Activity, database, Vaccination, Weight } from '@/lib/database';
-import { presentPaywall, verifySubscription } from '@/lib/revenuecat';
+import { verifySubscription } from '@/lib/revenuecat';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -176,25 +176,6 @@ export default function PetProfileScreen() {
   };
 
   const checkProAndExecute = (action: () => void) => {
-    if (!isPro) {
-      setAlertConfig({
-        visible: true,
-        title: t('paywall.title'),
-        message: t('paywall.unlock_pro'),
-        type: 'info',
-        onClose: async () => {
-          setAlertConfig(prev => ({ ...prev, visible: false }));
-          const success = await presentPaywall();
-          if (success) {
-            setIsPro(true);
-            action();
-          }
-        },
-        secondaryButtonText: t('common.maybe_later'),
-        onSecondaryPress: () => setAlertConfig(prev => ({ ...prev, visible: false })),
-      });
-      return;
-    }
     action();
   };
 
@@ -293,260 +274,266 @@ export default function PetProfileScreen() {
       </Modal>
 
       {/* --- Contenido de la Pantalla --- */}
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        <Animated.View
-          entering={FadeInDown.delay(100).springify()}
-          style={styles.avatarContainer}>
-          <Pressable onPress={handleAvatarPress}>
+      <ScrollView
+        style={styles.container}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ alignItems: 'center' }}
+      >
+        <View style={{ width: '100%', maxWidth: 600 }}>
+          <Animated.View
+            entering={FadeInDown.delay(100).springify()}
+            style={styles.avatarContainer}>
+            <Pressable onPress={handleAvatarPress}>
+              <Animated.View
+                style={[
+                  styles.avatar,
+                  { backgroundColor: avatarBg, borderColor: tintColor },
+                  animatedAvatarStyle
+                ]}>
+                {pet.foto_url ? (
+                  <Image source={{ uri: pet.foto_url }} style={styles.avatarImage} />
+                ) : (
+                  <Ionicons name="paw" size={80} color={tintColor} />
+                )}
+              </Animated.View>
+            </Pressable>
+          </Animated.View>
+          <Animated.View entering={FadeInDown.delay(200).springify()}>
+            <Text style={styles.title}>{pet.nombre}</Text>
+          </Animated.View>
+
+          <View style={styles.tabsContainer}>
+            {[
+              { id: 'info', icon: 'information-circle' },
+              { id: 'weights', icon: 'speedometer' },
+              { id: 'vaccines', icon: 'shield-checkmark' },
+              { id: 'activities', icon: 'list' },
+              { id: 'caregivers', icon: 'people' },
+            ].map((t) => (
+              <Pressable
+                key={t.id}
+                style={[
+                  styles.tab,
+                  activeTab === t.id && styles.activeTab,
+                  { transform: [{ scale: activeTab === t.id ? 1.05 : 1 }] }
+                ]}
+                onPress={() => handleTabChange(t.id as any)}>
+                <Ionicons
+                  name={t.icon as any}
+                  size={20}
+                  color={activeTab === t.id ? 'white' : Colors[colorScheme].icon}
+                />
+              </Pressable>
+            ))}
+          </View>
+
+          {activeTab === 'info' && (
             <Animated.View
-              style={[
-                styles.avatar,
-                { backgroundColor: avatarBg, borderColor: tintColor },
-                animatedAvatarStyle
-              ]}>
-              {pet.foto_url ? (
-                <Image source={{ uri: pet.foto_url }} style={styles.avatarImage} />
+              entering={FadeInDown.springify()}
+              style={styles.detailsContainer}>
+              {pet.especie && (
+                <View style={styles.detailRow}>
+                  <Ionicons name="paw-outline" size={18} color={tintColor} style={styles.detailIcon} />
+                  <Text style={styles.detailLabel}>{t('pets.create.species_label')}:</Text>
+                  <Text style={styles.detailValue}>{displayEspecie}</Text>
+                </View>
+              )}
+              {displayGenero && (
+                <View style={styles.detailRow}>
+                  <Ionicons name={displayGenero === 'Male' ? 'male' : 'female'} size={18} color={tintColor} style={styles.detailIcon} />
+                  <Text style={styles.detailLabel}>{t('pets.profile.gender')}:</Text>
+                  <Text style={styles.detailValue}>{displayGenero}</Text>
+                </View>
+              )}
+              {pet.fecha_nacimiento && (
+                <View style={styles.detailRow}>
+                  <Ionicons name="calendar-outline" size={18} color={tintColor} style={styles.detailIcon} />
+                  <Text style={styles.detailLabel}>{t('pets.create.birth_label')}:</Text>
+                  <Text style={styles.detailValue}>{pet.fecha_nacimiento}</Text>
+                </View>
+              )}
+              {pet.numero_chip && (
+                <View style={styles.detailRow}>
+                  <Ionicons name="barcode-outline" size={18} color={tintColor} style={styles.detailIcon} />
+                  <Text style={styles.detailLabel}>{t('pets.profile.chip')}:</Text>
+                  <Text style={styles.detailValue}>{pet.numero_chip}</Text>
+                </View>
+              )}
+              {pet.notas && (
+                <View style={styles.notesContainer}>
+                  <Text style={styles.notesLabel}>{t('pets.create.notes_label')}:</Text>
+                  <Text style={styles.notesText}>{pet.notas}</Text>
+                </View>
+              )}
+
+              <Pressable
+                style={[styles.button, { backgroundColor: tintColor, marginTop: 20 }]}
+                onPress={() => {
+                  checkProAndExecute(() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setIsQrModalVisible(true);
+                  });
+                }}>
+                <View style={styles.buttonContent}>
+                  <Ionicons name="qr-code-outline" size={20} color="white" />
+                  <Text style={styles.buttonText}>{t('pets.profile.show_qr')}</Text>
+                </View>
+              </Pressable>
+
+              <Pressable
+                style={[styles.button, { backgroundColor: tintColor }]}
+                onPress={() => router.push(`/(app)/(tabs)/pets/edit/${pet.id}`)}>
+                <View style={styles.buttonContent}>
+                  <Ionicons name="pencil-outline" size={20} color="white" />
+                  <Text style={styles.buttonText}>{t('common.edit')}</Text>
+                </View>
+              </Pressable>
+
+              <Pressable style={styles.deleteButton} onPress={handleDeletePet}>
+                <View style={styles.buttonContent}>
+                  <Ionicons name="trash-outline" size={20} color="white" />
+                  <Text style={styles.buttonText}>{t('pets.profile.delete_pet')}</Text>
+                </View>
+              </Pressable>
+            </Animated.View>
+          )}
+
+          {activeTab === 'weights' && (
+            <Animated.View entering={FadeInDown.springify()}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>{t('pets.profile.weights')}</Text>
+                <Pressable
+                  style={styles.addButton}
+                  onPress={() => checkProAndExecute(() => router.push({ pathname: '/(app)/(tabs)/pets/records/add-weight', params: { petId: pet.id } }))}>
+                  <Ionicons name="add" size={20} color={tintColor} />
+                  <Text style={styles.addButtonText}>{t('common.add')}</Text>
+                </Pressable>
+              </View>
+              {weights.length === 0 ? (
+                <Animated.View entering={ZoomIn.duration(300)} style={styles.emptyContainer}>
+                  <Ionicons name="scale-outline" size={48} color={Colors[colorScheme].icon} style={{ opacity: 0.5 }} />
+                  <Text style={styles.emptyText}>{t('pets.profile.no_weights')}</Text>
+                </Animated.View>
               ) : (
-                <Ionicons name="paw" size={80} color={tintColor} />
+                weights.map((w) => (
+                  <View key={w.id} style={styles.recordCard}>
+                    <View style={[styles.recordIconContainer, { backgroundColor: '#FF950020' }]}>
+                      <Ionicons name="speedometer" size={24} color="#FF9500" />
+                    </View>
+                    <View style={styles.recordInfo}>
+                      <Text style={styles.recordTitle}>{w.weight} {w.unit}</Text>
+                      <Text style={styles.recordDate}>{new Date(w.date).toLocaleDateString()}</Text>
+                    </View>
+                  </View>
+                ))
               )}
             </Animated.View>
-          </Pressable>
-        </Animated.View>
-        <Animated.View entering={FadeInDown.delay(200).springify()}>
-          <Text style={styles.title}>{pet.nombre}</Text>
-        </Animated.View>
+          )}
 
-        <View style={styles.tabsContainer}>
-          {[
-            { id: 'info', icon: 'information-circle' },
-            { id: 'weights', icon: 'speedometer' },
-            { id: 'vaccines', icon: 'shield-checkmark' },
-            { id: 'activities', icon: 'list' },
-            { id: 'caregivers', icon: 'people' },
-          ].map((t) => (
-            <Pressable
-              key={t.id}
-              style={[
-                styles.tab,
-                activeTab === t.id && styles.activeTab,
-                { transform: [{ scale: activeTab === t.id ? 1.05 : 1 }] }
-              ]}
-              onPress={() => handleTabChange(t.id as any)}>
-              <Ionicons
-                name={t.icon as any}
-                size={20}
-                color={activeTab === t.id ? 'white' : Colors[colorScheme].icon}
-              />
-            </Pressable>
-          ))}
-        </View>
-
-        {activeTab === 'info' && (
-          <Animated.View
-            entering={FadeInDown.springify()}
-            style={styles.detailsContainer}>
-            {pet.especie && (
-              <View style={styles.detailRow}>
-                <Ionicons name="paw-outline" size={18} color={tintColor} style={styles.detailIcon} />
-                <Text style={styles.detailLabel}>{t('pets.create.species_label')}:</Text>
-                <Text style={styles.detailValue}>{displayEspecie}</Text>
+          {activeTab === 'vaccines' && (
+            <Animated.View entering={FadeInDown.springify()}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>{t('pets.profile.vaccines')}</Text>
+                <Pressable
+                  style={styles.addButton}
+                  onPress={() => checkProAndExecute(() => router.push({ pathname: '/(app)/(tabs)/pets/records/add-vaccination', params: { petId: pet.id } }))}>
+                  <Ionicons name="add" size={20} color={tintColor} />
+                  <Text style={styles.addButtonText}>{t('common.add')}</Text>
+                </Pressable>
               </View>
-            )}
-            {displayGenero && (
-              <View style={styles.detailRow}>
-                <Ionicons name={displayGenero === 'Male' ? 'male' : 'female'} size={18} color={tintColor} style={styles.detailIcon} />
-                <Text style={styles.detailLabel}>{t('pets.profile.gender')}:</Text>
-                <Text style={styles.detailValue}>{displayGenero}</Text>
-              </View>
-            )}
-            {pet.fecha_nacimiento && (
-              <View style={styles.detailRow}>
-                <Ionicons name="calendar-outline" size={18} color={tintColor} style={styles.detailIcon} />
-                <Text style={styles.detailLabel}>{t('pets.create.birth_label')}:</Text>
-                <Text style={styles.detailValue}>{pet.fecha_nacimiento}</Text>
-              </View>
-            )}
-            {pet.numero_chip && (
-              <View style={styles.detailRow}>
-                <Ionicons name="barcode-outline" size={18} color={tintColor} style={styles.detailIcon} />
-                <Text style={styles.detailLabel}>{t('pets.profile.chip')}:</Text>
-                <Text style={styles.detailValue}>{pet.numero_chip}</Text>
-              </View>
-            )}
-            {pet.notas && (
-              <View style={styles.notesContainer}>
-                <Text style={styles.notesLabel}>{t('pets.create.notes_label')}:</Text>
-                <Text style={styles.notesText}>{pet.notas}</Text>
-              </View>
-            )}
-
-            <Pressable
-              style={[styles.button, { backgroundColor: tintColor, marginTop: 20 }]}
-              onPress={() => {
-                checkProAndExecute(() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setIsQrModalVisible(true);
-                });
-              }}>
-              <View style={styles.buttonContent}>
-                <Ionicons name="qr-code-outline" size={20} color="white" />
-                <Text style={styles.buttonText}>{t('pets.profile.show_qr')}</Text>
-              </View>
-            </Pressable>
-
-            <Pressable
-              style={[styles.button, { backgroundColor: tintColor }]}
-              onPress={() => router.push(`/(app)/(tabs)/pets/edit/${pet.id}`)}>
-              <View style={styles.buttonContent}>
-                <Ionicons name="pencil-outline" size={20} color="white" />
-                <Text style={styles.buttonText}>{t('common.edit')}</Text>
-              </View>
-            </Pressable>
-
-            <Pressable style={styles.deleteButton} onPress={handleDeletePet}>
-              <View style={styles.buttonContent}>
-                <Ionicons name="trash-outline" size={20} color="white" />
-                <Text style={styles.buttonText}>{t('pets.profile.delete_pet')}</Text>
-              </View>
-            </Pressable>
-          </Animated.View>
-        )}
-
-        {activeTab === 'weights' && (
-          <Animated.View entering={FadeInDown.springify()}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{t('pets.profile.weights')}</Text>
-              <Pressable
-                style={styles.addButton}
-                onPress={() => checkProAndExecute(() => router.push({ pathname: '/(app)/(tabs)/pets/records/add-weight', params: { petId: pet.id } }))}>
-                <Ionicons name="add" size={20} color={tintColor} />
-                <Text style={styles.addButtonText}>{t('common.add')}</Text>
-              </Pressable>
-            </View>
-            {weights.length === 0 ? (
-              <Animated.View entering={ZoomIn.duration(300)} style={styles.emptyContainer}>
-                <Ionicons name="scale-outline" size={48} color={Colors[colorScheme].icon} style={{ opacity: 0.5 }} />
-                <Text style={styles.emptyText}>{t('pets.profile.no_weights')}</Text>
-              </Animated.View>
-            ) : (
-              weights.map((w) => (
-                <View key={w.id} style={styles.recordCard}>
-                  <View style={[styles.recordIconContainer, { backgroundColor: '#FF950020' }]}>
-                    <Ionicons name="speedometer" size={24} color="#FF9500" />
-                  </View>
-                  <View style={styles.recordInfo}>
-                    <Text style={styles.recordTitle}>{w.weight} {w.unit}</Text>
-                    <Text style={styles.recordDate}>{new Date(w.date).toLocaleDateString()}</Text>
-                  </View>
-                </View>
-              ))
-            )}
-          </Animated.View>
-        )}
-
-        {activeTab === 'vaccines' && (
-          <Animated.View entering={FadeInDown.springify()}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{t('pets.profile.vaccines')}</Text>
-              <Pressable
-                style={styles.addButton}
-                onPress={() => checkProAndExecute(() => router.push({ pathname: '/(app)/(tabs)/pets/records/add-vaccination', params: { petId: pet.id } }))}>
-                <Ionicons name="add" size={20} color={tintColor} />
-                <Text style={styles.addButtonText}>{t('common.add')}</Text>
-              </Pressable>
-            </View>
-            {vaccines.length === 0 ? (
-              <Animated.View entering={ZoomIn.duration(300)} style={styles.emptyContainer}>
-                <Ionicons name="shield-outline" size={48} color={Colors[colorScheme].icon} style={{ opacity: 0.5 }} />
-                <Text style={styles.emptyText}>{t('pets.profile.no_vaccines')}</Text>
-              </Animated.View>
-            ) : (
-              vaccines.map((v) => (
-                <View key={v.id} style={styles.recordCard}>
-                  <View style={[styles.recordIconContainer, { backgroundColor: '#34C75920' }]}>
-                    <Ionicons name="shield-checkmark" size={24} color="#34C759" />
-                  </View>
-                  <View style={styles.recordInfo}>
-                    <Text style={styles.recordTitle}>{v.name}</Text>
-                    <Text style={styles.recordDate}>{new Date(v.date).toLocaleDateString()}</Text>
-                    {v.next_due_date && (
-                      <Text style={[styles.recordSubtitle, { color: '#FF3B30' }]}>
-                        {t('pets.profile.next_due')}: {new Date(v.next_due_date).toLocaleDateString()}
-                      </Text>
-                    )}
-                  </View>
-                </View>
-              ))
-            )}
-          </Animated.View>
-        )}
-
-        {activeTab === 'activities' && (
-          <Animated.View entering={FadeInDown.springify()}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{t('pets.profile.activities')}</Text>
-              <Pressable
-                style={styles.addButton}
-                onPress={() => checkProAndExecute(() => router.push({ pathname: '/(app)/(tabs)/pets/records/add-activity', params: { petId: pet.id } }))}>
-                <Ionicons name="add" size={20} color={tintColor} />
-                <Text style={styles.addButtonText}>{t('common.add')}</Text>
-              </Pressable>
-            </View>
-            {activities.length === 0 ? (
-              <Animated.View entering={ZoomIn.duration(300)} style={styles.emptyContainer}>
-                <Ionicons name="paw-outline" size={48} color={Colors[colorScheme].icon} style={{ opacity: 0.5 }} />
-                <Text style={styles.emptyText}>{t('pets.profile.no_activities')}</Text>
-              </Animated.View>
-            ) : (
-              activities.map((a) => (
-                <View key={a.id} style={styles.recordCard}>
-                  <View style={[styles.recordIconContainer, { backgroundColor: tintColor + '20' }]}>
-                    <Ionicons name={getActivityIcon(a.type)} size={24} color={tintColor} />
-                  </View>
-                  <View style={styles.recordInfo}>
-                    <Text style={styles.recordTitle}>{a.type}</Text>
-                    {a.notes && <Text style={styles.recordSubtitle}>{a.notes}</Text>}
-                    <Text style={styles.recordDate}>
-                      {new Date(a.date).toLocaleDateString()} {t('pets.profile.by')} {a.user_name || t('pets.profile.owner', 'Owner')}
-                    </Text>
-                  </View>
-                </View>
-              ))
-            )}
-          </Animated.View>
-        )}
-
-        {activeTab === 'caregivers' && (
-          <Animated.View entering={FadeInDown.springify()}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{t('pets.profile.caregivers')}</Text>
-            </View>
-            {caregivers.length === 0 ? (
-              <Text style={styles.emptyText}>{t('pets.profile.only_you')}</Text>
-            ) : (
-              caregivers.map((c, index) => (
-                <View key={index} style={styles.caregiverItem}>
-                  {c.profiles?.foto_url ? (
-                    <Image source={{ uri: c.profiles.foto_url }} style={styles.caregiverAvatar} />
-                  ) : (
-                    <View style={[styles.caregiverAvatar, { backgroundColor: avatarBg, justifyContent: 'center', alignItems: 'center' }]}>
-                      <Ionicons name="person" size={20} color={tintColor} />
+              {vaccines.length === 0 ? (
+                <Animated.View entering={ZoomIn.duration(300)} style={styles.emptyContainer}>
+                  <Ionicons name="shield-outline" size={48} color={Colors[colorScheme].icon} style={{ opacity: 0.5 }} />
+                  <Text style={styles.emptyText}>{t('pets.profile.no_vaccines')}</Text>
+                </Animated.View>
+              ) : (
+                vaccines.map((v) => (
+                  <View key={v.id} style={styles.recordCard}>
+                    <View style={[styles.recordIconContainer, { backgroundColor: '#34C75920' }]}>
+                      <Ionicons name="shield-checkmark" size={24} color="#34C759" />
                     </View>
-                  )}
-                  <View>
-                    <Text style={styles.caregiverName}>
-                      {c.profiles?.name} {c.profiles?.last_name}
-                    </Text>
-                    <Text style={styles.caregiverRole}>{c.role}</Text>
+                    <View style={styles.recordInfo}>
+                      <Text style={styles.recordTitle}>{v.name}</Text>
+                      <Text style={styles.recordDate}>{new Date(v.date).toLocaleDateString()}</Text>
+                      {v.next_due_date && (
+                        <Text style={[styles.recordSubtitle, { color: '#FF3B30' }]}>
+                          {t('pets.profile.next_due')}: {new Date(v.next_due_date).toLocaleDateString()}
+                        </Text>
+                      )}
+                    </View>
                   </View>
-                </View>
-              ))
-            )}
-          </Animated.View>
-        )}
+                ))
+              )}
+            </Animated.View>
+          )}
 
-        {/* Spacer for floating tab bar */}
-        <View style={{ height: 140 }} />
+          {activeTab === 'activities' && (
+            <Animated.View entering={FadeInDown.springify()}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>{t('pets.profile.activities')}</Text>
+                <Pressable
+                  style={styles.addButton}
+                  onPress={() => checkProAndExecute(() => router.push({ pathname: '/(app)/(tabs)/pets/records/add-activity', params: { petId: pet.id } }))}>
+                  <Ionicons name="add" size={20} color={tintColor} />
+                  <Text style={styles.addButtonText}>{t('common.add')}</Text>
+                </Pressable>
+              </View>
+              {activities.length === 0 ? (
+                <Animated.View entering={ZoomIn.duration(300)} style={styles.emptyContainer}>
+                  <Ionicons name="paw-outline" size={48} color={Colors[colorScheme].icon} style={{ opacity: 0.5 }} />
+                  <Text style={styles.emptyText}>{t('pets.profile.no_activities')}</Text>
+                </Animated.View>
+              ) : (
+                activities.map((a) => (
+                  <View key={a.id} style={styles.recordCard}>
+                    <View style={[styles.recordIconContainer, { backgroundColor: tintColor + '20' }]}>
+                      <Ionicons name={getActivityIcon(a.type)} size={24} color={tintColor} />
+                    </View>
+                    <View style={styles.recordInfo}>
+                      <Text style={styles.recordTitle}>{a.type}</Text>
+                      {a.notes && <Text style={styles.recordSubtitle}>{a.notes}</Text>}
+                      <Text style={styles.recordDate}>
+                        {new Date(a.date).toLocaleDateString()} {t('pets.profile.by')} {a.user_name || t('pets.profile.owner', 'Owner')}
+                      </Text>
+                    </View>
+                  </View>
+                ))
+              )}
+            </Animated.View>
+          )}
+
+          {activeTab === 'caregivers' && (
+            <Animated.View entering={FadeInDown.springify()}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>{t('pets.profile.caregivers')}</Text>
+              </View>
+              {caregivers.length === 0 ? (
+                <Text style={styles.emptyText}>{t('pets.profile.only_you')}</Text>
+              ) : (
+                caregivers.map((c, index) => (
+                  <View key={index} style={styles.caregiverItem}>
+                    {c.profiles?.foto_url ? (
+                      <Image source={{ uri: c.profiles.foto_url }} style={styles.caregiverAvatar} />
+                    ) : (
+                      <View style={[styles.caregiverAvatar, { backgroundColor: avatarBg, justifyContent: 'center', alignItems: 'center' }]}>
+                        <Ionicons name="person" size={20} color={tintColor} />
+                      </View>
+                    )}
+                    <View>
+                      <Text style={styles.caregiverName}>
+                        {c.profiles?.name} {c.profiles?.last_name}
+                      </Text>
+                      <Text style={styles.caregiverRole}>{c.role}</Text>
+                    </View>
+                  </View>
+                ))
+              )}
+            </Animated.View>
+          )}
+
+          {/* Spacer for floating tab bar */}
+          <View style={{ height: 140 }} />
+        </View>
       </ScrollView>
 
       <ModernAlert

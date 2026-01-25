@@ -176,6 +176,8 @@ const getStyles = (theme: 'light' | 'dark') =>
     listContent: {
       padding: 20,
       paddingBottom: 120,
+      alignItems: 'center',
+      width: '100%',
     },
     petCard: {
       flexDirection: 'row',
@@ -189,6 +191,8 @@ const getStyles = (theme: 'light' | 'dark') =>
       shadowOpacity: 0.05,
       shadowRadius: 10,
       elevation: 2,
+      width: '100%',
+      maxWidth: 600,
     },
     petAvatarWrapper: {
       width: 70,

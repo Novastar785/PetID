@@ -1,6 +1,6 @@
 import ModernAlert from '@/components/ModernAlert';
 import Colors from '@/constants/Colors';
-import { presentPaywall, verifySubscription } from '@/lib/revenuecat';
+import { verifySubscription } from '@/lib/revenuecat';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -42,32 +42,7 @@ export default function CareMenuScreen() {
   );
 
   const handleToolPress = (path: string) => {
-    if (!isPro) {
-      setAlertConfig({
-        visible: true,
-        title: t('paywall.title'),
-        message: t('paywall.unlock_pro'),
-        type: 'info',
-        onClose: () => {
-          setAlertConfig(prev => ({ ...prev, visible: false }));
-          setTimeout(async () => {
-            try {
-              const success = await presentPaywall();
-              if (success) {
-                setIsPro(true);
-                router.push(path as any);
-              }
-            } catch (e) {
-              console.error("Paywall error", e);
-            }
-          }, 300);
-        },
-        secondaryButtonText: t('common.maybe_later'),
-        onSecondaryPress: () => setAlertConfig(prev => ({ ...prev, visible: false })),
-      });
-    } else {
-      router.push(path as any);
-    }
+    router.push(path as any);
   };
 
   return (
@@ -86,43 +61,45 @@ export default function CareMenuScreen() {
 
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ paddingBottom: 140 }}
+        contentContainerStyle={{ paddingBottom: 140, alignItems: 'center' }}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.sectionTitle}>{t('care.tools')}</Text>
+        <View style={{ width: '100%', maxWidth: 600 }}>
+          <Text style={styles.sectionTitle}>{t('care.tools')}</Text>
 
-        <Pressable style={styles.menuItem} onPress={() => handleToolPress('/(app)/(tabs)/care/generateReport')}>
-          <View style={[styles.iconBox, { backgroundColor: '#E1F5FE' }]}>
-            <Ionicons name="document-text" size={28} color="#03A9F4" />
-          </View>
-          <View style={styles.menuInfo}>
-            <Text style={styles.menuTitle}>{t('care.report_title')}</Text>
-            <Text style={styles.menuDesc}>{t('care.report_desc')}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color="#CCC" />
-        </Pressable>
+          <Pressable style={styles.menuItem} onPress={() => handleToolPress('/(app)/(tabs)/care/generateReport')}>
+            <View style={[styles.iconBox, { backgroundColor: '#E1F5FE' }]}>
+              <Ionicons name="document-text" size={28} color="#03A9F4" />
+            </View>
+            <View style={styles.menuInfo}>
+              <Text style={styles.menuTitle}>{t('care.report_title')}</Text>
+              <Text style={styles.menuDesc}>{t('care.report_desc')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#CCC" />
+          </Pressable>
 
-        <Pressable style={styles.menuItem} onPress={() => handleToolPress('/(app)/lostPetPoster')}>
-          <View style={[styles.iconBox, { backgroundColor: '#FFEBEE' }]}>
-            <Ionicons name="search" size={28} color="#F44336" />
-          </View>
-          <View style={styles.menuInfo}>
-            <Text style={styles.menuTitle}>{t('care.poster_title')}</Text>
-            <Text style={styles.menuDesc}>{t('care.poster_desc')}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color="#CCC" />
-        </Pressable>
+          <Pressable style={styles.menuItem} onPress={() => handleToolPress('/(app)/lostPetPoster')}>
+            <View style={[styles.iconBox, { backgroundColor: '#FFEBEE' }]}>
+              <Ionicons name="search" size={28} color="#F44336" />
+            </View>
+            <View style={styles.menuInfo}>
+              <Text style={styles.menuTitle}>{t('care.poster_title')}</Text>
+              <Text style={styles.menuDesc}>{t('care.poster_desc')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#CCC" />
+          </Pressable>
 
-        {/* Info Card */}
-        <View style={styles.infoCard}>
-          <LinearGradient
-            colors={['rgba(52, 168, 83, 0.05)', 'rgba(52, 168, 83, 0.1)']}
-            style={StyleSheet.absoluteFill}
-          />
-          <Ionicons name="shield-checkmark" size={32} color={tintColor} style={styles.infoIcon} />
-          <Text style={styles.infoText}>
-            {t('care.info_text')}
-          </Text>
+          {/* Info Card */}
+          <View style={styles.infoCard}>
+            <LinearGradient
+              colors={['rgba(52, 168, 83, 0.05)', 'rgba(52, 168, 83, 0.1)']}
+              style={StyleSheet.absoluteFill}
+            />
+            <Ionicons name="shield-checkmark" size={32} color={tintColor} style={styles.infoIcon} />
+            <Text style={styles.infoText}>
+              {t('care.info_text')}
+            </Text>
+          </View>
         </View>
       </ScrollView>
 

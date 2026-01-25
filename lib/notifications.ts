@@ -1,5 +1,4 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
-import { Platform } from 'react-native';
 import { database } from './database';
 
 // ID para las acciones de la notificación
@@ -7,9 +6,14 @@ const REMINDER_CATEGORY_ID = 'reminder-actions';
 
 const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
-// Helper to get notifications safely
-async function getNotifications() {
-  return require('expo-notifications');
+// Safe way to get the Notifications module
+function getNotifications() {
+  try {
+    return require('expo-notifications');
+  } catch (e) {
+    console.warn("expo-notifications module not found");
+    return null;
+  }
 }
 
 /**
@@ -105,67 +109,71 @@ export async function scheduleReminderNotification(
   reminder: any,
   petName: string
 ) {
-  const Notifications = await getNotifications();
+  const Notifications = getNotifications();
   if (!Notifications) return null;
 
-  const {
-    id,
-    title,
-    notes,
-    start_datetime,
-    type,
-    notify_before_minutes,
-  } = reminder;
+  try {
+    const {
+      id,
+      title,
+      notes,
+      start_datetime,
+      type,
+      notify_before_minutes,
+    } = reminder;
 
-  const triggerDate = new Date(start_datetime);
-  if (type === 'one-time' && notify_before_minutes > 0) {
-    triggerDate.setMinutes(triggerDate.getMinutes() - notify_before_minutes);
-  }
-
-  if (triggerDate < new Date()) {
-    // If notification time is in the past, check if the actual event is in the future
-    const eventTime = new Date(start_datetime);
-    if (eventTime > new Date()) {
-      // Fallback: Notify at the event time itself if the "before" time is passed
-      // But only if the "before" time was actually calculated
-      if (type === 'one-time' && notify_before_minutes > 0) {
-        // Reset to event time
-        triggerDate.setTime(eventTime.getTime());
-        // If it's STILL in the past (unlikely if we just checked), abort
-        if (triggerDate < new Date()) return null;
-      } else {
-        return null;
-      }
-    } else {
+    if (!start_datetime) {
+      console.error('No start_datetime provided for reminder:', id);
       return null;
     }
-  }
 
-  const body = notes
-    ? `Did you ${notes} for ${petName}?`
-    : `Time for ${title} for ${petName}!`;
+    const triggerDate = new Date(start_datetime);
 
-  const trigger: any = {
-    date: triggerDate,
-  };
+    // Validate Date
+    if (isNaN(triggerDate.getTime())) {
+      console.error('Invalid start_datetime provided:', start_datetime);
+      return null;
+    }
 
-  if (Platform.OS === 'android') {
-    trigger.channelId = 'reminders';
-  }
+    if (type === 'one-time' && notify_before_minutes > 0) {
+      triggerDate.setMinutes(triggerDate.getMinutes() - notify_before_minutes);
+    }
 
-  try {
+    const now = new Date();
+    // expo-notifications requires trigger date to be in the future
+    // We add a small buffer (5 seconds) to avoid immediate races
+    if (triggerDate.getTime() <= now.getTime() + 5000) {
+      const eventTime = new Date(start_datetime);
+      if (eventTime.getTime() > now.getTime() + 5000) {
+        // Fallback: Use the actual event time if the "before" time passed
+        triggerDate.setTime(eventTime.getTime());
+      } else {
+        console.warn('Notification time is in the past, skipping schedule');
+        return null;
+      }
+    }
+
+    const body = notes
+      ? `Did you ${notes} for ${petName}?`
+      : `Time for ${title} for ${petName}!`;
+
     const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: title,
-        body: body,
+        title: title || 'PetID Reminder',
+        body: body || 'You have a reminder',
         sound: true,
         data: {
-          reminderId: id,
+          reminderId: id || 'unknown',
         },
         categoryIdentifier: REMINDER_CATEGORY_ID,
       },
-      trigger,
+      // Using an object for the trigger to allow channelId on Android
+      trigger: {
+        date: triggerDate,
+        ...(Platform.OS === 'android' ? { channelId: 'reminders' } : {}),
+      } as any,
     });
+
     return notificationId;
   } catch (e) {
     console.error('Error scheduling notification:', e);
@@ -241,11 +249,11 @@ export async function handleNotificationResponse(
 /**
  * Cancela una notificación programada si existe.
  */
-export async function cancelScheduledNotification(notificationId: string) {
-  const Notifications = await getNotifications();
+export function cancelScheduledNotification(notificationId: string) {
+  const Notifications = getNotifications();
   if (!Notifications || !notificationId) return;
   try {
-    await Notifications.cancelScheduledNotificationAsync(notificationId);
+    Notifications.cancelScheduledNotificationAsync(notificationId);
   } catch (e) {
     console.error('Error cancelling notification:', e);
   }
@@ -253,17 +261,21 @@ export async function cancelScheduledNotification(notificationId: string) {
 
 // Global handler setup needs to be done carefully
 // We'll export a setup function instead of top-level calling
-export async function setupNotificationHandler() {
-  const Notifications = await getNotifications();
+export function setupNotificationHandler() {
+  const Notifications = getNotifications();
   if (!Notifications) return;
 
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
-  });
+  try {
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowAlert: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+        shouldShowBanner: true,
+        shouldShowList: true,
+      }),
+    });
+  } catch (e) {
+    console.error('Error setting notification handler:', e);
+  }
 }

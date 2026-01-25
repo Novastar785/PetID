@@ -70,16 +70,8 @@ export const manageSubscription = async () => {
 };
 
 export const verifySubscription = async (): Promise<boolean> => {
-    if (isExpoGo) {
-        return true; // Dev mode: always Pro
-    }
-    try {
-        const customerInfo = await Purchases.getCustomerInfo();
-        return customerInfo.entitlements.active['PetID Pro'] !== undefined;
-    } catch (e) {
-        console.error("Error checking subscription:", e);
-        return false;
-    }
+    // App is now 100% free. Subscription is always considered active.
+    return true;
 };
 
 export const restorePurchases = async (): Promise<boolean> => {
