@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Crypto from 'expo-crypto';
 import { supabase } from './supabase';
 
 const KEYS = {
@@ -49,7 +50,9 @@ export type Activity = {
     type: 'Appointment' | 'Flea Bath' | 'Food' | 'Grooming' | 'Medication' | 'Surgery' | 'Tick removal' | 'Treatment' | 'Vomiting' | 'Walk' | 'Deworming' | 'Other';
     date: string;
     notes: string | null;
+
     user_name?: string; // Cache for display
+    is_synced?: boolean;
 };
 
 export type Weight = {
@@ -57,7 +60,9 @@ export type Weight = {
     pet_id: string;
     weight: number;
     unit: 'kg' | 'lb';
+
     date: string;
+    is_synced?: boolean;
 };
 
 export type Vaccination = {
@@ -66,7 +71,9 @@ export type Vaccination = {
     name: string;
     date: string;
     next_due_date: string | null;
+
     notes: string | null;
+    is_synced?: boolean;
 };
 
 export type Profile = {
@@ -217,8 +224,9 @@ export const database = {
 
         const newPet = {
             ...pet,
-            id: pet.id || Math.random().toString(36).substr(2, 9),
+            id: pet.id || Crypto.randomUUID(),
             owner_id: pet.owner_id || profile?.id || null,
+            is_synced: false,
         } as Pet;
 
         const index = pets.findIndex((p) => p.id === newPet.id);
@@ -246,9 +254,14 @@ export const database = {
                     updated_at: new Date().toISOString()
                 }).select().single();
 
-                if (data && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-5][0-9a-f]{3}-[089ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(newPet.id)) {
-                    // If Supabase gave us a UUID, update local ID and map reminders
+                if (data) {
+                    // Since we used a UUID locally (v4) and Supabase uses UUIDs, they should match defined ID or we update if server assigned.
+                    // If we didn't send an ID (unlikely with new logic), we update.
+                    // But now we SHOULD send the ID.
+
                     const oldId = newPet.id;
+                    // If server returned a different ID for some reason (rare if we send UUID), update it.
+                    // Or if we just want to confirm sync.
                     newPet.id = data.id;
                     newPet.share_code = data.share_code;
                     newPet.is_synced = true;
@@ -256,10 +269,12 @@ export const database = {
                     const updatedPets = pets.map(p => p.id === oldId ? newPet : p);
                     await storeData(KEYS.PETS, updatedPets);
 
-                    // Update reminders pointing to the old ID
-                    const reminders = await getData<Reminder>(KEYS.REMINDERS);
-                    const updatedReminders = reminders.map(r => r.pet_id === oldId ? { ...r, pet_id: data.id } : r);
-                    await storeData(KEYS.REMINDERS, updatedReminders);
+                    // Update reminders pointing to the old ID if it changed (shouldn't with UUID v4)
+                    if (oldId !== data.id) {
+                        const reminders = await getData<Reminder>(KEYS.REMINDERS);
+                        const updatedReminders = reminders.map(r => r.pet_id === oldId ? { ...r, pet_id: data.id } : r);
+                        await storeData(KEYS.REMINDERS, updatedReminders);
+                    }
                 }
             } catch (error) {
                 console.error('Error syncing pet:', error);
@@ -304,7 +319,8 @@ export const database = {
         const reminders = await getData<Reminder>(KEYS.REMINDERS);
         const newReminder = {
             ...reminder,
-            id: reminder.id || Math.random().toString(36).substr(2, 9),
+            ...reminder,
+            id: reminder.id || Crypto.randomUUID(),
         } as Reminder;
 
         const index = reminders.findIndex((r) => r.id === newReminder.id);
@@ -497,8 +513,6 @@ export const database = {
             try {
                 const { data } = await supabase.schema('petid').from('activities').select('*').eq('pet_id', petId);
                 if (data) {
-                    const localIds = new Set(all.map(a => a.id)); // This might be tricky if local IDs are random
-                    // Better to use a cloud ID if possible, but let's just merge by matching fields or trust cloud as source of truth for synced pets
                     const cloudRecords = data.map(r => ({
                         id: r.id,
                         pet_id: r.pet_id,
@@ -506,11 +520,24 @@ export const database = {
                         type: r.type,
                         date: r.date,
                         notes: r.notes,
-                        user_name: r.user_name
+                        user_name: r.user_name,
+                        is_synced: true
                     } as Activity));
 
-                    // Simple merge: replace local with cloud for this pet
-                    all = all.filter(a => a.pet_id !== petId).concat(cloudRecords);
+                    // Merge logic:
+                    // 1. Keep records for OTHER pets intact.
+                    // 2. For THIS pet, keep only records that look like local (non-UUID) IDs which haven't been synced yet.
+                    // 3. Add all cloud records.
+
+                    const otherPetsData = all.filter(a => a.pet_id !== petId);
+
+                    // Keep records that are explicitly marked as NOT synced or don't have is_synced property (legacy/offline created)
+                    // But with UUIDs we must rely on is_synced flag.
+                    const localUnsyncedData = all.filter(a =>
+                        a.pet_id === petId && a.is_synced === false
+                    );
+
+                    all = [...otherPetsData, ...cloudRecords, ...localUnsyncedData];
                     await storeData(KEYS.ACTIVITIES, all);
                 }
             } catch (e) { console.error('Error fetching activities:', e); }
@@ -524,7 +551,9 @@ export const database = {
 
         // Push to Supabase first to get real ID if possible, or just generate local
         try {
+            const newId = Crypto.randomUUID(); // Generate UUID upfront
             const { data } = await supabase.schema('petid').from('activities').insert({
+                id: newId, // Use the generated UUID
                 pet_id: activity.pet_id,
                 user_id: activity.user_id,
                 type: activity.type,
@@ -534,7 +563,7 @@ export const database = {
             }).select().single();
 
             if (data) {
-                const newRecord = { ...activity, id: data.id } as Activity;
+                const newRecord = { ...activity, id: data.id, is_synced: true } as Activity;
                 all.push(newRecord);
                 await storeData(KEYS.ACTIVITIES, all);
                 return newRecord;
@@ -544,7 +573,8 @@ export const database = {
         // Fallback to local if offline
         const newRecord = {
             ...activity,
-            id: Math.random().toString(36).substr(2, 9),
+            id: Crypto.randomUUID(),
+            is_synced: false,
         } as Activity;
         all.push(newRecord);
         await storeData(KEYS.ACTIVITIES, all);
@@ -564,9 +594,15 @@ export const database = {
                         pet_id: r.pet_id,
                         weight: r.weight,
                         unit: r.unit,
-                        date: r.date
+                        date: r.date,
+                        is_synced: true
                     } as Weight));
-                    all = all.filter(w => w.pet_id !== petId).concat(cloudRecords);
+                    const otherPetsData = all.filter(w => w.pet_id !== petId);
+                    const localUnsyncedData = all.filter(w =>
+                        w.pet_id === petId && w.is_synced === false
+                    );
+
+                    all = [...otherPetsData, ...cloudRecords, ...localUnsyncedData];
                     await storeData(KEYS.WEIGHTS, all);
                 }
             } catch (e) { console.error('Error fetching weights:', e); }
@@ -579,7 +615,9 @@ export const database = {
         const all = await getData<Weight>(KEYS.WEIGHTS);
 
         try {
+            const newId = Crypto.randomUUID(); // Generate UUID upfront
             const { data } = await supabase.schema('petid').from('weights').insert({
+                id: newId, // Use the generated UUID
                 pet_id: weight.pet_id,
                 weight: weight.weight,
                 unit: weight.unit,
@@ -587,7 +625,7 @@ export const database = {
             }).select().single();
 
             if (data) {
-                const newRecord = { ...weight, id: data.id } as Weight;
+                const newRecord = { ...weight, id: data.id, is_synced: true } as Weight;
                 all.push(newRecord);
                 await storeData(KEYS.WEIGHTS, all);
                 return newRecord;
@@ -596,7 +634,8 @@ export const database = {
 
         const newRecord = {
             ...weight,
-            id: Math.random().toString(36).substr(2, 9),
+            id: Crypto.randomUUID(),
+            is_synced: false,
         } as Weight;
         all.push(newRecord);
         await storeData(KEYS.WEIGHTS, all);
@@ -617,9 +656,15 @@ export const database = {
                         name: r.name,
                         date: r.date,
                         next_due_date: r.next_due_date,
-                        notes: r.notes
+                        notes: r.notes,
+                        is_synced: true
                     } as Vaccination));
-                    all = all.filter(v => v.pet_id !== petId).concat(cloudRecords);
+                    const otherPetsData = all.filter(v => v.pet_id !== petId);
+                    const localUnsyncedData = all.filter(v =>
+                        v.pet_id === petId && v.is_synced === false
+                    );
+
+                    all = [...otherPetsData, ...cloudRecords, ...localUnsyncedData];
                     await storeData(KEYS.VACCINATIONS, all);
                 }
             } catch (e) { console.error('Error fetching vaccinations:', e); }
@@ -641,7 +686,7 @@ export const database = {
             }).select().single();
 
             if (data) {
-                const newRecord = { ...vacc, id: data.id } as Vaccination;
+                const newRecord = { ...vacc, id: data.id, is_synced: true } as Vaccination;
                 all.push(newRecord);
                 await storeData(KEYS.VACCINATIONS, all);
                 return newRecord;
@@ -650,7 +695,8 @@ export const database = {
 
         const newRecord = {
             ...vacc,
-            id: Math.random().toString(36).substr(2, 9),
+            id: Crypto.randomUUID(),
+            is_synced: false,
         } as Vaccination;
         all.push(newRecord);
         await storeData(KEYS.VACCINATIONS, all);
