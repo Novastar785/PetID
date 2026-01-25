@@ -2,7 +2,7 @@
   "expo": {
     "name": "PetID",
     "slug": "PetID",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "assets/images/icon.png",
     "scheme": "petid",
@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.adsegom.petid",
-      "buildNumber": "4",
+      "buildNumber": "5",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleLocalizations": [
@@ -37,7 +37,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.adsegom.petid",
-      "versionCode": 4,
+      "versionCode": 5,
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "permissions": [

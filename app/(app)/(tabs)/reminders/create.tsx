@@ -694,6 +694,8 @@ export default function CreateReminderScreen() {
                 placeholder="15"
                 placeholderTextColor={placeholderColor}
                 keyboardType="numeric"
+                returnKeyType="done"
+                onSubmitEditing={Keyboard.dismiss}
               />
             </>
           )}
@@ -709,6 +711,8 @@ export default function CreateReminderScreen() {
                   onChangeText={setRecurrenceInterval}
                   placeholder="1"
                   placeholderTextColor={placeholderColor}
+                  returnKeyType="done"
+                  onSubmitEditing={Keyboard.dismiss}
                 />
                 {Platform.OS === 'ios' ? (
                   <>
@@ -838,11 +842,6 @@ export default function CreateReminderScreen() {
             value={notes}
             onChangeText={setNotes}
             multiline
-            onFocus={() => {
-              setTimeout(() => {
-                scrollViewRef.current?.scrollToEnd({ animated: true });
-              }, 100);
-            }}
           />
 
           <Pressable style={styles.button} onPress={handleSave}>

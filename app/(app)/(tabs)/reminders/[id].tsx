@@ -12,6 +12,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -857,6 +858,8 @@ export default function ReminderDetailScreen() {
                 placeholder="15"
                 placeholderTextColor={placeholderColor}
                 keyboardType="numeric"
+                returnKeyType="done"
+                onSubmitEditing={Keyboard.dismiss}
               />
             </>
           )}
@@ -872,6 +875,8 @@ export default function ReminderDetailScreen() {
                   onChangeText={setRecurrenceInterval}
                   placeholder="1"
                   placeholderTextColor={placeholderColor}
+                  returnKeyType="done"
+                  onSubmitEditing={Keyboard.dismiss}
                 />
                 {Platform.OS === 'ios' ? (
                   <>

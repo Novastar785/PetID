@@ -119,15 +119,13 @@ export const purchasePackage = async (): Promise<boolean> => {
 
 export const presentPaywall = async (): Promise<boolean> => {
     if (isExpoGo) {
-        console.log("Expo Go: Showing mocked paywall success.");
+        console.log("Expo Go: Mocking paywall success.");
         return true;
     }
 
     try {
         const RevenueCatUI = require('react-native-purchases-ui').default;
-        const paywallResult = await RevenueCatUI.presentPaywall();
-        // The result might vary depending on RC UI version, but usually we just want to know if handled.
-        // We re-check subscription status to confirm success.
+        await RevenueCatUI.presentPaywall();
         return await verifySubscription();
     } catch (e) {
         console.error("Error presenting RevenueCat Paywall:", e);
