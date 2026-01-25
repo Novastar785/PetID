@@ -20,7 +20,7 @@ export default function PrivacyScreen() {
     const sections = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
     return (
-        <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <SafeAreaView style={styles.safeArea}>
             <View style={styles.header}>
                 <Pressable onPress={() => router.back()} style={styles.backButton}>
                     <Ionicons name="arrow-back" size={24} color={Colors[colorScheme].text} />

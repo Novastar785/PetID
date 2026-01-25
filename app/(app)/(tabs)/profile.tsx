@@ -1,7 +1,7 @@
 import { Text } from '@/components/Themed';
 import Colors from '@/constants/Colors';
 import { database } from '@/lib/database';
-import { manageSubscription } from '@/lib/revenuecat';
+import { manageSubscription, presentPaywall } from '@/lib/revenuecat';
 import { Ionicons } from '@expo/vector-icons';
 import { Link, router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
@@ -145,7 +145,7 @@ export default function ProfileScreen() {
           </Pressable>
 
           {/* Upgrade Plan */}
-          <Pressable style={styles.cardRow} onPress={() => router.push('/paywall' as any)}>
+          <Pressable style={styles.cardRow} onPress={() => presentPaywall()}>
             <View style={styles.iconCircle}>
               <Ionicons name="rocket-outline" size={24} color="#A020F0" />
             </View>

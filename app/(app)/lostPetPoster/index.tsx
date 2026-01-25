@@ -70,7 +70,7 @@ export default function SelectPetScreen() {
           renderItem={({ item }) => (
             <Pressable
               style={styles.petItem}
-              onPress={() => router.push(`/(app)/(tabs)/care/lostPetPoster/${item.id}`)}
+              onPress={() => router.push(`/(app)/lostPetPoster/${item.id}` as any)}
             >
               <View style={styles.petIconCircle}>
                 <Ionicons name="paw" size={24} color={tintColor} />

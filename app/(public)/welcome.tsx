@@ -14,6 +14,7 @@ import {
     KeyboardAvoidingView,
     Platform,
     Pressable,
+    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -245,56 +246,62 @@ export default function WelcomeScreen() {
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 style={styles.flex}
             >
-                <View style={styles.container}>
-                    <View style={styles.header}>
+                <ScrollView
+                    contentContainerStyle={{ flexGrow: 1 }}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
+                    <View style={styles.container}>
+                        <View style={styles.header}>
+                            <Animated.View
+                                entering={ZoomIn.duration(800).springify()}
+                                style={styles.iconCircle}>
+                                <Ionicons name="paw" size={80} color="white" />
+                            </Animated.View>
+                            <Animated.View entering={FadeInDown.delay(300).duration(800).springify()}>
+                                <Text style={styles.title}>PetID</Text>
+                                <Text style={styles.subtitle}>{t('welcome.subtitle')}</Text>
+                            </Animated.View>
+                        </View>
+
                         <Animated.View
-                            entering={ZoomIn.duration(800).springify()}
-                            style={styles.iconCircle}>
-                            <Ionicons name="paw" size={80} color="white" />
+                            entering={FadeInDown.delay(600).duration(800).springify()}
+                            style={styles.form}>
+                            <Text style={styles.label}>{t('welcome.name_question')}</Text>
+                            <TextInput
+                                style={styles.input}
+                                placeholder={t('welcome.name_placeholder')}
+                                value={name}
+                                onChangeText={setName}
+                                placeholderTextColor="#999"
+                            />
+
+                            <Pressable
+                                style={[styles.button, loading && styles.buttonDisabled]}
+                                onPress={handleGetStarted}
+                                disabled={loading}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator color="white" />
+                                ) : (
+                                    <>
+                                        <Text style={styles.buttonText}>{t('welcome.lets_be_friends')}</Text>
+                                        <Ionicons name="heart" size={20} color="white" />
+                                    </>
+                                )}
+                            </Pressable>
                         </Animated.View>
-                        <Animated.View entering={FadeInDown.delay(300).duration(800).springify()}>
-                            <Text style={styles.title}>PetID</Text>
-                            <Text style={styles.subtitle}>{t('welcome.subtitle')}</Text>
+
+                        <Animated.View
+                            entering={FadeInUp.delay(1000).duration(1000)}
+                            style={styles.footer}>
+                            <Text style={styles.footerText}>
+                                {t('welcome.privacy_note')}
+                            </Text>
+
                         </Animated.View>
                     </View>
-
-                    <Animated.View
-                        entering={FadeInDown.delay(600).duration(800).springify()}
-                        style={styles.form}>
-                        <Text style={styles.label}>{t('welcome.name_question')}</Text>
-                        <TextInput
-                            style={styles.input}
-                            placeholder={t('welcome.name_placeholder')}
-                            value={name}
-                            onChangeText={setName}
-                            placeholderTextColor="#999"
-                        />
-
-                        <Pressable
-                            style={[styles.button, loading && styles.buttonDisabled]}
-                            onPress={handleGetStarted}
-                            disabled={loading}
-                        >
-                            {loading ? (
-                                <ActivityIndicator color="white" />
-                            ) : (
-                                <>
-                                    <Text style={styles.buttonText}>{t('welcome.lets_be_friends')}</Text>
-                                    <Ionicons name="heart" size={20} color="white" />
-                                </>
-                            )}
-                        </Pressable>
-                    </Animated.View>
-
-                    <Animated.View
-                        entering={FadeInUp.delay(1000).duration(1000)}
-                        style={styles.footer}>
-                        <Text style={styles.footerText}>
-                            {t('welcome.privacy_note')}
-                        </Text>
-
-                    </Animated.View>
-                </View>
+                </ScrollView>
             </KeyboardAvoidingView>
         </SafeAreaView>
     );

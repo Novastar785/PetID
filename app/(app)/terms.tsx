@@ -20,7 +20,7 @@ export default function TermsScreen() {
     const sections = Array.from({ length: 18 }, (_, i) => i + 1);
 
     return (
-        <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <SafeAreaView style={styles.safeArea}>
             <View style={styles.header}>
                 <Pressable onPress={() => router.back()} style={styles.backButton}>
                     <Ionicons name="arrow-back" size={24} color={Colors[colorScheme].text} />

@@ -2,7 +2,7 @@ import ModernAlert from '@/components/ModernAlert';
 import { useThemeColor } from '@/components/Themed';
 import Colors from '@/constants/Colors';
 import { Activity, database, Vaccination, Weight } from '@/lib/database';
-import { verifySubscription } from '@/lib/revenuecat';
+import { presentPaywall, verifySubscription } from '@/lib/revenuecat';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -36,6 +36,9 @@ export default function PetProfileScreen() {
     message: string;
     type: 'success' | 'error' | 'info';
     onClose?: () => void;
+    // New props for paywall flow
+    secondaryButtonText?: string;
+    onSecondaryPress?: () => void;
   }>({
     visible: false,
     title: '',
@@ -179,7 +182,16 @@ export default function PetProfileScreen() {
         title: t('paywall.title'),
         message: t('paywall.unlock_pro'),
         type: 'info',
-        onClose: () => router.push('/paywall' as any),
+        onClose: async () => {
+          setAlertConfig(prev => ({ ...prev, visible: false }));
+          const success = await presentPaywall();
+          if (success) {
+            setIsPro(true);
+            action();
+          }
+        },
+        secondaryButtonText: t('common.maybe_later'),
+        onSecondaryPress: () => setAlertConfig(prev => ({ ...prev, visible: false })),
       });
       return;
     }
@@ -543,9 +555,14 @@ export default function PetProfileScreen() {
         message={alertConfig.message}
         type={alertConfig.type}
         onClose={() => {
-          setAlertConfig((prev) => ({ ...prev, visible: false }));
-          if (alertConfig.onClose) alertConfig.onClose();
+          if (alertConfig.onClose) {
+            alertConfig.onClose();
+          } else {
+            setAlertConfig((prev) => ({ ...prev, visible: false }));
+          }
         }}
+        secondaryButtonText={alertConfig.secondaryButtonText}
+        onSecondaryPress={alertConfig.onSecondaryPress}
       />
     </SafeAreaView>
   );

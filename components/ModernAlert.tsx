@@ -13,11 +13,22 @@ interface ModernAlertProps {
     title: string;
     message: string;
     type?: 'success' | 'error' | 'info';
-    buttonText?: string; // Add optional prop
+    buttonText?: string;
+    secondaryButtonText?: string;
+    onSecondaryPress?: () => void;
 }
 
-export default function ModernAlert({ visible, onClose, title, message, type = 'success', buttonText }: ModernAlertProps) {
-    const { t } = useTranslation(); // Hook
+export default function ModernAlert({
+    visible,
+    onClose,
+    title,
+    message,
+    type = 'success',
+    buttonText,
+    secondaryButtonText,
+    onSecondaryPress
+}: ModernAlertProps) {
+    const { t } = useTranslation();
     const iconName = type === 'success' ? 'checkmark-circle' : type === 'error' ? 'alert-circle' : 'information-circle';
     const iconColor = type === 'success' ? '#34C759' : type === 'error' ? '#FF3B30' : Colors.light.tint;
 
@@ -66,12 +77,28 @@ export default function ModernAlert({ visible, onClose, title, message, type = '
                         >
                             <Text style={styles.buttonText}>{buttonText || t('common.ok')}</Text>
                         </Pressable>
+
+                        {secondaryButtonText && (
+                            <Pressable
+                                style={({ pressed }) => [
+                                    styles.secondaryButton,
+                                    { opacity: pressed ? 0.6 : 1, marginTop: 10 }
+                                ]}
+                                onPress={() => {
+                                    Haptics.selectionAsync();
+                                    if (onSecondaryPress) onSecondaryPress();
+                                }}
+                            >
+                                <Text style={styles.secondaryButtonText}>{secondaryButtonText}</Text>
+                            </Pressable>
+                        )}
                     </BlurView>
                 </Animated.View>
             </View>
         </Modal>
     );
 }
+
 
 const styles = StyleSheet.create({
     overlay: {
@@ -129,5 +156,13 @@ const styles = StyleSheet.create({
         color: 'white',
         fontSize: 16,
         fontWeight: 'bold',
+    },
+    secondaryButton: {
+        paddingVertical: 10,
+    },
+    secondaryButtonText: {
+        color: '#666',
+        fontSize: 16,
+        fontWeight: '500',
     },
 });

@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Alert,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -20,7 +21,7 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
+  useColorScheme
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -77,6 +78,14 @@ export default function ReminderDetailScreen() {
   const [time, setTime] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
+
+  // UI States for iOS Custom Pickers
+  const [showStatusPicker, setShowStatusPicker] = useState(false);
+  const [showCategoryPicker, setShowCategoryPicker] = useState(false);
+  const [showSubcategoryPicker, setShowSubcategoryPicker] = useState(false);
+  const [showPetPicker, setShowPetPicker] = useState(false);
+  const [showTypePicker, setShowTypePicker] = useState(false);
+  const [showUnitPicker, setShowUnitPicker] = useState(false);
 
   const [notifyBefore, setNotifyBefore] = useState('15');
 
@@ -383,45 +392,159 @@ export default function ReminderDetailScreen() {
           <Text style={styles.title}>{t('reminders.edit_title')}</Text>
 
           <Text style={styles.label}>{t('reminders.status_label', 'Status')} *</Text>
-          <View style={styles.pickerContainer}>
-            <Picker
-              selectedValue={status}
-              onValueChange={(val) => setStatus(val as any)}
-              style={styles.picker}
-              dropdownIconColor={pickerColor}>
-              <Picker.Item label={t('reminders.status.pending')} value="pending" />
-              <Picker.Item label={t('reminders.status.completed')} value="completed" />
-              <Picker.Item label={t('reminders.status.cancelled')} value="cancelled" />
-            </Picker>
-          </View>
+          {Platform.OS === 'ios' ? (
+            <>
+              <Pressable
+                style={styles.input}
+                onPress={() => setShowStatusPicker(true)}
+              >
+                <Text style={{ fontSize: 16, color: Colors[colorScheme].text }}>
+                  {status === 'pending' ? t('reminders.status.pending') : status === 'completed' ? t('reminders.status.completed') : t('reminders.status.cancelled')}
+                </Text>
+              </Pressable>
+              <Modal
+                animationType="slide"
+                transparent={true}
+                visible={showStatusPicker}
+                onRequestClose={() => setShowStatusPicker(false)}
+              >
+                <View style={styles.modalOverlay}>
+                  <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                    <View style={styles.modalHeader}>
+                      <Pressable onPress={() => setShowStatusPicker(false)}>
+                        <Text style={{ color: Colors[colorScheme].tint, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                      </Pressable>
+                    </View>
+                    <Picker
+                      selectedValue={status}
+                      onValueChange={(val) => setStatus(val as any)}
+                      style={{ width: '100%', height: 200 }}
+                    >
+                      <Picker.Item label={t('reminders.status.pending')} value="pending" />
+                      <Picker.Item label={t('reminders.status.completed')} value="completed" />
+                      <Picker.Item label={t('reminders.status.cancelled')} value="cancelled" />
+                    </Picker>
+                  </View>
+                </View>
+              </Modal>
+            </>
+          ) : (
+            <View style={styles.pickerContainer}>
+              <Picker
+                selectedValue={status}
+                onValueChange={(val) => setStatus(val as any)}
+                style={styles.picker}
+                dropdownIconColor={pickerColor}>
+                <Picker.Item label={t('reminders.status.pending')} value="pending" />
+                <Picker.Item label={t('reminders.status.completed')} value="completed" />
+                <Picker.Item label={t('reminders.status.cancelled')} value="cancelled" />
+              </Picker>
+            </View>
+          )}
 
           <Text style={styles.label}>{t('reminders.category_label')} *</Text>
-          <View style={styles.pickerContainer}>
-            <Picker
-              selectedValue={category}
-              onValueChange={(val) => setCategory(val)}
-              style={styles.picker}
-              dropdownIconColor={pickerColor}>
-              {CATEGORIES_EN.map((cat) => (
-                <Picker.Item key={cat} label={getCategoryLabel(cat)} value={cat} />
-              ))}
-            </Picker>
-          </View>
+          {Platform.OS === 'ios' ? (
+            <>
+              <Pressable
+                style={styles.input}
+                onPress={() => setShowCategoryPicker(true)}
+              >
+                <Text style={{ fontSize: 16, color: Colors[colorScheme].text }}>
+                  {getCategoryLabel(category)}
+                </Text>
+              </Pressable>
+              <Modal
+                animationType="slide"
+                transparent={true}
+                visible={showCategoryPicker}
+                onRequestClose={() => setShowCategoryPicker(false)}
+              >
+                <View style={styles.modalOverlay}>
+                  <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                    <View style={styles.modalHeader}>
+                      <Pressable onPress={() => setShowCategoryPicker(false)}>
+                        <Text style={{ color: Colors[colorScheme].tint, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                      </Pressable>
+                    </View>
+                    <Picker
+                      selectedValue={category}
+                      onValueChange={(val) => setCategory(val)}
+                      style={{ width: '100%', height: 200 }}
+                    >
+                      {CATEGORIES_EN.map((cat) => (
+                        <Picker.Item key={cat} label={getCategoryLabel(cat)} value={cat} />
+                      ))}
+                    </Picker>
+                  </View>
+                </View>
+              </Modal>
+            </>
+          ) : (
+            <View style={styles.pickerContainer}>
+              <Picker
+                selectedValue={category}
+                onValueChange={(val) => setCategory(val)}
+                style={styles.picker}
+                dropdownIconColor={pickerColor}>
+                {CATEGORIES_EN.map((cat) => (
+                  <Picker.Item key={cat} label={getCategoryLabel(cat)} value={cat} />
+                ))}
+              </Picker>
+            </View>
+          )}
 
           {category !== 'Other' && (
             <>
               <Text style={styles.label}>{t('reminders.subcategory_label')} *</Text>
-              <View style={styles.pickerContainer}>
-                <Picker
-                  selectedValue={subcategory}
-                  onValueChange={(val) => setSubcategory(val)}
-                  style={styles.picker}
-                  dropdownIconColor={pickerColor}>
-                  {SUBCATEGORIES_EN.map((subcat) => (
-                    <Picker.Item key={subcat} label={t('reminders.categories.' + subcat.toLowerCase(), subcat)} value={subcat} />
-                  ))}
-                </Picker>
-              </View>
+              {Platform.OS === 'ios' ? (
+                <>
+                  <Pressable
+                    style={styles.input}
+                    onPress={() => setShowSubcategoryPicker(true)}
+                  >
+                    <Text style={{ fontSize: 16, color: Colors[colorScheme].text }}>
+                      {subcategory}
+                    </Text>
+                  </Pressable>
+                  <Modal
+                    animationType="slide"
+                    transparent={true}
+                    visible={showSubcategoryPicker}
+                    onRequestClose={() => setShowSubcategoryPicker(false)}
+                  >
+                    <View style={styles.modalOverlay}>
+                      <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                        <View style={styles.modalHeader}>
+                          <Pressable onPress={() => setShowSubcategoryPicker(false)}>
+                            <Text style={{ color: Colors[colorScheme].tint, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                          </Pressable>
+                        </View>
+                        <Picker
+                          selectedValue={subcategory}
+                          onValueChange={(val) => setSubcategory(val)}
+                          style={{ width: '100%', height: 200 }}
+                        >
+                          {SUBCATEGORIES_EN.map((subcat) => (
+                            <Picker.Item key={subcat} label={t('reminders.categories.' + subcat.toLowerCase(), subcat)} value={subcat} />
+                          ))}
+                        </Picker>
+                      </View>
+                    </View>
+                  </Modal>
+                </>
+              ) : (
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={subcategory}
+                    onValueChange={(val) => setSubcategory(val)}
+                    style={styles.picker}
+                    dropdownIconColor={pickerColor}>
+                    {SUBCATEGORIES_EN.map((subcat) => (
+                      <Picker.Item key={subcat} label={t('reminders.categories.' + subcat.toLowerCase(), subcat)} value={subcat} />
+                    ))}
+                  </Picker>
+                </View>
+              )}
             </>
           )}
 
@@ -435,31 +558,108 @@ export default function ReminderDetailScreen() {
           />
 
           <Text style={styles.label}>{t('reminders.pet_label')} *</Text>
-          <View style={styles.pickerContainer}>
-            <Picker
-              selectedValue={petId}
-              onValueChange={(val) => setPetId(val)}
-              style={styles.picker}
-              dropdownIconColor={pickerColor}
-              itemStyle={{ fontSize: 16 }}>
-              <Picker.Item label={t('reminders.select_pet')} value="" />
-              {pets.map((p) => (
-                <Picker.Item key={p.id} label={p.nombre} value={p.id} />
-              ))}
-            </Picker>
-          </View>
+          {Platform.OS === 'ios' ? (
+            <>
+              <Pressable
+                style={styles.input}
+                onPress={() => setShowPetPicker(true)}
+              >
+                <Text style={{ fontSize: 16, color: petId ? Colors[colorScheme].text : placeholderColor }}>
+                  {petId && pets.find(p => p.id === petId)?.nombre || t('reminders.select_pet')}
+                </Text>
+              </Pressable>
+              <Modal
+                animationType="slide"
+                transparent={true}
+                visible={showPetPicker}
+                onRequestClose={() => setShowPetPicker(false)}
+              >
+                <View style={styles.modalOverlay}>
+                  <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                    <View style={styles.modalHeader}>
+                      <Pressable onPress={() => setShowPetPicker(false)}>
+                        <Text style={{ color: Colors[colorScheme].tint, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                      </Pressable>
+                    </View>
+                    <Picker
+                      selectedValue={petId}
+                      onValueChange={(val) => setPetId(val)}
+                      style={{ width: '100%', height: 200 }}
+                    >
+                      <Picker.Item label={t('reminders.select_pet')} value="" />
+                      {pets.map((p) => (
+                        <Picker.Item key={p.id} label={p.nombre} value={p.id} />
+                      ))}
+                    </Picker>
+                  </View>
+                </View>
+              </Modal>
+            </>
+          ) : (
+            <View style={styles.pickerContainer}>
+              <Picker
+                selectedValue={petId}
+                onValueChange={(val) => setPetId(val)}
+                style={styles.picker}
+                dropdownIconColor={pickerColor}
+                itemStyle={{ fontSize: 16 }}>
+                <Picker.Item label={t('reminders.select_pet')} value="" />
+                {pets.map((p) => (
+                  <Picker.Item key={p.id} label={p.nombre} value={p.id} />
+                ))}
+              </Picker>
+            </View>
+          )}
+
 
           <Text style={styles.label}>{t('reminders.type_label')} *</Text>
-          <View style={styles.pickerContainer}>
-            <Picker
-              selectedValue={type}
-              onValueChange={(val) => setType(val as 'one-time' | 'recurring')}
-              style={styles.picker}
-              dropdownIconColor={pickerColor}>
-              <Picker.Item label={t('reminders.types.one-time')} value="one-time" />
-              <Picker.Item label={t('reminders.types.recurring')} value="recurring" />
-            </Picker>
-          </View>
+          {Platform.OS === 'ios' ? (
+            <>
+              <Pressable
+                style={styles.input}
+                onPress={() => setShowTypePicker(true)}
+              >
+                <Text style={{ fontSize: 16, color: Colors[colorScheme].text }}>
+                  {type === 'one-time' ? t('reminders.types.one-time') : t('reminders.types.recurring')}
+                </Text>
+              </Pressable>
+              <Modal
+                animationType="slide"
+                transparent={true}
+                visible={showTypePicker}
+                onRequestClose={() => setShowTypePicker(false)}
+              >
+                <View style={styles.modalOverlay}>
+                  <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                    <View style={styles.modalHeader}>
+                      <Pressable onPress={() => setShowTypePicker(false)}>
+                        <Text style={{ color: Colors[colorScheme].tint, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                      </Pressable>
+                    </View>
+                    <Picker
+                      selectedValue={type}
+                      onValueChange={(val) => setType(val as 'one-time' | 'recurring')}
+                      style={{ width: '100%', height: 200 }}
+                    >
+                      <Picker.Item label={t('reminders.types.one-time')} value="one-time" />
+                      <Picker.Item label={t('reminders.types.recurring')} value="recurring" />
+                    </Picker>
+                  </View>
+                </View>
+              </Modal>
+            </>
+          ) : (
+            <View style={styles.pickerContainer}>
+              <Picker
+                selectedValue={type}
+                onValueChange={(val) => setType(val as 'one-time' | 'recurring')}
+                style={styles.picker}
+                dropdownIconColor={pickerColor}>
+                <Picker.Item label={t('reminders.types.one-time')} value="one-time" />
+                <Picker.Item label={t('reminders.types.recurring')} value="recurring" />
+              </Picker>
+            </View>
+          )}
 
           <Text style={styles.label}>{t('reminders.date_label')} *</Text>
           <Pressable
@@ -467,39 +667,89 @@ export default function ReminderDetailScreen() {
             onPress={() => setShowDatePicker(true)}>
             <Text style={styles.dateText}>{date.toDateString()}</Text>
           </Pressable>
-          {showDatePicker && (
-            <DateTimePicker
-              value={date}
-              mode="date"
-              display="default"
-              // --- CAMBIO: minimumDate añadido ---
-              minimumDate={new Date()}
-              onChange={(event, selectedDate) => {
-                setShowDatePicker(false);
-                if (selectedDate) {
-                  setDate(selectedDate);
+          {Platform.OS === 'ios' ? (
+            <Modal
+              animationType="slide"
+              transparent={true}
+              visible={showDatePicker}
+              onRequestClose={() => setShowDatePicker(false)}
+            >
+              <View style={styles.modalOverlay}>
+                <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                  <View style={styles.modalHeader}>
+                    <Pressable onPress={() => {
+                      setShowDatePicker(false);
+                      // --- NUEVA LÓGICA ---
+                      const today = new Date();
+                      const isNewDateToday =
+                        date.getDate() === today.getDate() &&
+                        date.getMonth() === today.getMonth() &&
+                        date.getFullYear() === today.getFullYear();
 
-                  // --- NUEVA LÓGICA ---
-                  const today = new Date();
-                  const isNewDateToday =
-                    selectedDate.getDate() === today.getDate() &&
-                    selectedDate.getMonth() === today.getMonth() &&
-                    selectedDate.getFullYear() === today.getFullYear();
+                      const newCombinedDateTime = new Date(
+                        date.getFullYear(),
+                        date.getMonth(),
+                        date.getDate(),
+                        time.getHours(),
+                        time.getMinutes()
+                      );
 
-                  const newCombinedDateTime = new Date(
-                    selectedDate.getFullYear(),
-                    selectedDate.getMonth(),
-                    selectedDate.getDate(),
-                    time.getHours(),
-                    time.getMinutes()
-                  );
+                      if (isNewDateToday && newCombinedDateTime < today) {
+                        setTime(today); // Resetea la hora a "ahora"
+                      }
+                    }}>
+                      <Text style={{ color: Colors[colorScheme].tint, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                    </Pressable>
+                  </View>
+                  <DateTimePicker
+                    value={date}
+                    mode="date"
+                    display="spinner"
+                    minimumDate={new Date()}
+                    onChange={(event, selectedDate) => {
+                      if (selectedDate) setDate(selectedDate);
+                    }}
+                    style={{ height: 200 }}
+                    textColor={Colors[colorScheme].text}
+                  />
+                </View>
+              </View>
+            </Modal>
+          ) : (
+            showDatePicker && (
+              <DateTimePicker
+                value={date}
+                mode="date"
+                display="default"
+                // --- CAMBIO: minimumDate añadido ---
+                minimumDate={new Date()}
+                onChange={(event, selectedDate) => {
+                  setShowDatePicker(false);
+                  if (selectedDate) {
+                    setDate(selectedDate);
 
-                  if (isNewDateToday && newCombinedDateTime < today) {
-                    setTime(today); // Resetea la hora a "ahora"
+                    // --- NUEVA LÓGICA ---
+                    const today = new Date();
+                    const isNewDateToday =
+                      selectedDate.getDate() === today.getDate() &&
+                      selectedDate.getMonth() === today.getMonth() &&
+                      selectedDate.getFullYear() === today.getFullYear();
+
+                    const newCombinedDateTime = new Date(
+                      selectedDate.getFullYear(),
+                      selectedDate.getMonth(),
+                      selectedDate.getDate(),
+                      time.getHours(),
+                      time.getMinutes()
+                    );
+
+                    if (isNewDateToday && newCombinedDateTime < today) {
+                      setTime(today); // Resetea la hora a "ahora"
+                    }
                   }
-                }
-              }}
-            />
+                }}
+              />
+            )
           )}
 
           <Text style={styles.label}>{t('reminders.time_label')} *</Text>
@@ -513,32 +763,75 @@ export default function ReminderDetailScreen() {
               })}
             </Text>
           </Pressable>
-          {showTimePicker && (
-            <DateTimePicker
-              value={time}
-              mode="time"
-              display="default"
-              // --- CAMBIO: Corregido de 'minimumTime' a 'minimumDate' ---
-              minimumDate={isSelectedDateToday() ? new Date() : undefined}
-              onChange={(event, selectedTime) => {
-                setShowTimePicker(false);
-                if (selectedTime) {
-                  // Forzar a la hora actual si seleccionan un tiempo pasado hoy
-                  const now = new Date();
-                  if (isSelectedDateToday() && selectedTime < now) {
-                    setTime(now);
-                    setAlertConfig({
-                      visible: true,
-                      title: t('common.error'),
-                      message: t('reminders.time_past_error'),
-                      type: 'error',
-                    });
-                  } else {
-                    setTime(selectedTime);
+          {Platform.OS === 'ios' ? (
+            <Modal
+              animationType="slide"
+              transparent={true}
+              visible={showTimePicker}
+              onRequestClose={() => setShowTimePicker(false)}
+            >
+              <View style={styles.modalOverlay}>
+                <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                  <View style={styles.modalHeader}>
+                    <Pressable onPress={() => {
+                      setShowTimePicker(false);
+                      // Forzar a la hora actual si seleccionan un tiempo pasado hoy
+                      const now = new Date();
+                      if (isSelectedDateToday() && time < now) {
+                        setTime(now);
+                        setAlertConfig({
+                          visible: true,
+                          title: t('common.error'),
+                          message: t('reminders.time_past_error'),
+                          type: 'error',
+                        });
+                      }
+                    }}>
+                      <Text style={{ color: Colors[colorScheme].tint, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                    </Pressable>
+                  </View>
+                  <DateTimePicker
+                    value={time}
+                    mode="time"
+                    display="spinner"
+                    minimumDate={isSelectedDateToday() ? new Date() : undefined}
+                    onChange={(event, selectedTime) => {
+                      if (selectedTime) setTime(selectedTime);
+                    }}
+                    style={{ height: 200 }}
+                    textColor={Colors[colorScheme].text}
+                  />
+                </View>
+              </View>
+            </Modal>
+          ) : (
+            showTimePicker && (
+              <DateTimePicker
+                value={time}
+                mode="time"
+                display="default"
+                // --- CAMBIO: Corregido de 'minimumTime' a 'minimumDate' ---
+                minimumDate={isSelectedDateToday() ? new Date() : undefined}
+                onChange={(event, selectedTime) => {
+                  setShowTimePicker(false);
+                  if (selectedTime) {
+                    // Forzar a la hora actual si seleccionan un tiempo pasado hoy
+                    const now = new Date();
+                    if (isSelectedDateToday() && selectedTime < now) {
+                      setTime(now);
+                      setAlertConfig({
+                        visible: true,
+                        title: t('common.error'),
+                        message: t('reminders.time_past_error'),
+                        type: 'error',
+                      });
+                    } else {
+                      setTime(selectedTime);
+                    }
                   }
-                }
-              }}
-            />
+                }}
+              />
+            )
           )}
 
           {type === 'one-time' && (
@@ -567,25 +860,65 @@ export default function ReminderDetailScreen() {
                   placeholder="1"
                   placeholderTextColor={placeholderColor}
                 />
-                <View
-                  style={[
-                    styles.pickerContainer,
-                    { flex: 1, marginLeft: 8 },
-                  ]}>
-                  <Picker
-                    selectedValue={recurrenceUnit}
-                    onValueChange={(val) => setRecurrenceUnit(val)}
-                    style={styles.picker}
-                    dropdownIconColor={pickerColor}>
-                    {RECURRENCE_UNITS_EN.map((unit) => (
-                      <Picker.Item
-                        key={unit.value}
-                        label={t('reminders.units.' + unit.value, unit.label)}
-                        value={unit.value}
-                      />
-                    ))}
-                  </Picker>
-                </View>
+                {Platform.OS === 'ios' ? (
+                  <>
+                    <Pressable
+                      style={[styles.input, { flex: 0.6, marginLeft: 8 }]}
+                      onPress={() => setShowUnitPicker(true)}
+                    >
+                      <Text style={{ fontSize: 16, color: Colors[colorScheme].text }}>{t('reminders.units.' + recurrenceUnit, recurrenceUnit)}</Text>
+                    </Pressable>
+                    <Modal
+                      animationType="slide"
+                      transparent={true}
+                      visible={showUnitPicker}
+                      onRequestClose={() => setShowUnitPicker(false)}
+                    >
+                      <View style={styles.modalOverlay}>
+                        <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                          <View style={styles.modalHeader}>
+                            <Pressable onPress={() => setShowUnitPicker(false)}>
+                              <Text style={{ color: Colors[colorScheme].tint, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                            </Pressable>
+                          </View>
+                          <Picker
+                            selectedValue={recurrenceUnit}
+                            onValueChange={(val) => setRecurrenceUnit(val)}
+                            style={{ width: '100%', height: 200 }}
+                          >
+                            {RECURRENCE_UNITS_EN.map((unit) => (
+                              <Picker.Item
+                                key={unit.value}
+                                label={t('reminders.units.' + unit.value, unit.label)}
+                                value={unit.value}
+                              />
+                            ))}
+                          </Picker>
+                        </View>
+                      </View>
+                    </Modal>
+                  </>
+                ) : (
+                  <View
+                    style={[
+                      styles.pickerContainer,
+                      { flex: 1, marginLeft: 8 },
+                    ]}>
+                    <Picker
+                      selectedValue={recurrenceUnit}
+                      onValueChange={(val) => setRecurrenceUnit(val)}
+                      style={styles.picker}
+                      dropdownIconColor={pickerColor}>
+                      {RECURRENCE_UNITS_EN.map((unit) => (
+                        <Picker.Item
+                          key={unit.value}
+                          label={t('reminders.units.' + unit.value, unit.label)}
+                          value={unit.value}
+                        />
+                      ))}
+                    </Picker>
+                  </View>
+                )}
               </View>
 
               <Text style={styles.label}>{t('reminders.end_date')} *</Text>
@@ -594,17 +927,47 @@ export default function ReminderDetailScreen() {
                 onPress={() => setShowEndDatePicker(true)}>
                 <Text style={styles.dateText}>{endDate.toDateString()}</Text>
               </Pressable>
-              {showEndDatePicker && (
-                <DateTimePicker
-                  value={endDate}
-                  mode="date"
-                  display="default"
-                  minimumDate={date}
-                  onChange={(event, selectedDate) => {
-                    setShowEndDatePicker(false);
-                    if (selectedDate) setEndDate(selectedDate);
-                  }}
-                />
+              {Platform.OS === 'ios' ? (
+                <Modal
+                  animationType="slide"
+                  transparent={true}
+                  visible={showEndDatePicker}
+                  onRequestClose={() => setShowEndDatePicker(false)}
+                >
+                  <View style={styles.modalOverlay}>
+                    <View style={[styles.modalContent, { backgroundColor: Colors[colorScheme].card }]}>
+                      <View style={styles.modalHeader}>
+                        <Pressable onPress={() => setShowEndDatePicker(false)}>
+                          <Text style={{ color: Colors[colorScheme].tint, fontSize: 16, fontWeight: 'bold' }}>{t('common.ok')}</Text>
+                        </Pressable>
+                      </View>
+                      <DateTimePicker
+                        value={endDate}
+                        mode="date"
+                        display="spinner"
+                        minimumDate={date}
+                        onChange={(event, selectedDate) => {
+                          if (selectedDate) setEndDate(selectedDate);
+                        }}
+                        style={{ height: 200 }}
+                        textColor={Colors[colorScheme].text}
+                      />
+                    </View>
+                  </View>
+                </Modal>
+              ) : (
+                showEndDatePicker && (
+                  <DateTimePicker
+                    value={endDate}
+                    mode="date"
+                    display="default"
+                    minimumDate={date}
+                    onChange={(event, selectedDate) => {
+                      setShowEndDatePicker(false);
+                      if (selectedDate) setEndDate(selectedDate);
+                    }}
+                  />
+                )
               )}
             </>
           )}
@@ -644,7 +1007,7 @@ export default function ReminderDetailScreen() {
           setAlertConfig((prev) => ({ ...prev, visible: false }));
         }}
       />
-    </SafeAreaView>
+    </SafeAreaView >
   );
 }
 
@@ -749,4 +1112,20 @@ const getStyles = (theme: 'light' | 'dark') =>
       fontWeight: 'bold',
       fontSize: 16,
     },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'flex-end',
+    },
+    modalContent: {
+      paddingBottom: 40,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+    },
+    modalHeader: {
+      alignItems: 'flex-end',
+      padding: 15,
+      borderBottomWidth: 1,
+      borderBottomColor: '#eee',
+    }
   });

@@ -1,5 +1,7 @@
+import ModernAlert from '@/components/ModernAlert';
 import Colors from '@/constants/Colors';
 import { database, Reminder } from '@/lib/database';
+import { presentPaywall, verifySubscription } from '@/lib/revenuecat';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,6 +24,21 @@ export default function HomeScreen() {
   const [profile, setProfile] = useState<any>(null);
   const [reminders, setReminders] = useState<any[]>([]);
   const [petsCount, setPetsCount] = useState(0);
+  const [isPro, setIsPro] = useState(false);
+  const [alertConfig, setAlertConfig] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'info';
+    onClose?: () => void;
+    secondaryButtonText?: string;
+    onSecondaryPress?: () => void;
+  }>({
+    visible: false,
+    title: '',
+    message: '',
+    type: 'info',
+  });
 
   useFocusEffect(
     useCallback(() => {
@@ -44,6 +61,9 @@ export default function HomeScreen() {
           .slice(0, 5);
 
         setReminders(pendingReminders as any);
+
+        const proStatus = await verifySubscription();
+        setIsPro(proStatus);
       }
       loadDashboardData();
     }, [])
@@ -55,6 +75,7 @@ export default function HomeScreen() {
         style={styles.container}
         contentContainerStyle={[styles.scrollContent, { paddingTop: 0 }]}
         showsVerticalScrollIndicator={false}
+        bounces={false}
       >
         {/* Modern Header with Gradient */}
         <View style={styles.header}>
@@ -71,7 +92,7 @@ export default function HomeScreen() {
                 <Text style={styles.userNameText}>{userName}!</Text>
               </View>
               <Pressable
-                onPress={() => router.push('/(app)/profile')}
+                onPress={() => router.push('/(app)/(tabs)/profile')}
                 style={styles.avatarContainer}
               >
                 {profile?.foto_url ? (
@@ -119,7 +140,28 @@ export default function HomeScreen() {
 
             <Pressable
               style={styles.actionCard}
-              onPress={() => router.push('/(app)/(tabs)/care/lostPetPoster')}
+              onPress={() => {
+                if (!isPro) {
+                  setAlertConfig({
+                    visible: true,
+                    title: t('paywall.title'),
+                    message: t('paywall.unlock_pro'),
+                    type: 'info',
+                    onClose: async () => {
+                      setAlertConfig(prev => ({ ...prev, visible: false }));
+                      const success = await presentPaywall();
+                      if (success) {
+                        setIsPro(true);
+                        router.push('/(app)/lostPetPoster' as any);
+                      }
+                    },
+                    secondaryButtonText: t('common.maybe_later'),
+                    onSecondaryPress: () => setAlertConfig(prev => ({ ...prev, visible: false })),
+                  });
+                } else {
+                  router.push('/(app)/lostPetPoster' as any);
+                }
+              }}
             >
               <View style={[styles.actionIconCircle, { backgroundColor: '#FFEBEE' }]}>
                 <Ionicons name="megaphone" size={30} color="#F44336" />
@@ -153,6 +195,22 @@ export default function HomeScreen() {
         {/* Extra spacing for the floating tab bar */}
         <View style={{ height: 120 }} />
       </ScrollView>
+
+      <ModernAlert
+        visible={alertConfig.visible}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        type={alertConfig.type}
+        onClose={() => {
+          if (alertConfig.onClose) {
+            alertConfig.onClose();
+          } else {
+            setAlertConfig((prev) => ({ ...prev, visible: false }));
+          }
+        }}
+        secondaryButtonText={alertConfig.secondaryButtonText}
+        onSecondaryPress={alertConfig.onSecondaryPress}
+      />
     </View>
   );
 }

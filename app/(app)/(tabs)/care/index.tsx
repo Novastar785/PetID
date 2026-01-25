@@ -1,6 +1,6 @@
 import ModernAlert from '@/components/ModernAlert';
 import Colors from '@/constants/Colors';
-import { verifySubscription } from '@/lib/revenuecat';
+import { presentPaywall, verifySubscription } from '@/lib/revenuecat';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -25,6 +25,9 @@ export default function CareMenuScreen() {
     message: string;
     type: 'success' | 'error' | 'info';
     onClose?: () => void;
+    // New props for paywall logic
+    secondaryButtonText?: string;
+    onSecondaryPress?: () => void;
   }>({
     visible: false,
     title: '',
@@ -45,7 +48,16 @@ export default function CareMenuScreen() {
         title: t('paywall.title'),
         message: t('paywall.unlock_pro'),
         type: 'info',
-        onClose: () => router.push('/paywall' as any), // Redirect to paywall
+        onClose: async () => {
+          setAlertConfig(prev => ({ ...prev, visible: false }));
+          const success = await presentPaywall();
+          if (success) {
+            setIsPro(true);
+            router.push(path as any);
+          }
+        },
+        secondaryButtonText: t('common.maybe_later'),
+        onSecondaryPress: () => setAlertConfig(prev => ({ ...prev, visible: false })),
       });
     } else {
       router.push(path as any);
@@ -84,7 +96,7 @@ export default function CareMenuScreen() {
           <Ionicons name="chevron-forward" size={20} color="#CCC" />
         </Pressable>
 
-        <Pressable style={styles.menuItem} onPress={() => handleToolPress('/(app)/(tabs)/care/lostPetPoster')}>
+        <Pressable style={styles.menuItem} onPress={() => handleToolPress('/(app)/lostPetPoster')}>
           <View style={[styles.iconBox, { backgroundColor: '#FFEBEE' }]}>
             <Ionicons name="search" size={28} color="#F44336" />
           </View>
@@ -114,9 +126,14 @@ export default function CareMenuScreen() {
         message={alertConfig.message}
         type={alertConfig.type}
         onClose={() => {
-          setAlertConfig((prev) => ({ ...prev, visible: false }));
-          if (alertConfig.onClose) alertConfig.onClose();
+          if (alertConfig.onClose) {
+            alertConfig.onClose();
+          } else {
+            setAlertConfig((prev) => ({ ...prev, visible: false }));
+          }
         }}
+        secondaryButtonText={alertConfig.secondaryButtonText}
+        onSecondaryPress={alertConfig.onSecondaryPress}
       />
     </View>
   );

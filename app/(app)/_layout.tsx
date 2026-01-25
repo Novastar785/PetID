@@ -42,6 +42,7 @@ export default function AppLayout() {
           name="editProfile"
           options={{
             title: t('profile.edit.title'),
+            headerBackTitle: '',
           }}
         />
         <Stack.Screen
