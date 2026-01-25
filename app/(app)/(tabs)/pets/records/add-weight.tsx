@@ -6,6 +6,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+    Button,
+    InputAccessoryView,
+    Keyboard,
     KeyboardAvoidingView,
     Platform,
     Pressable,
@@ -85,7 +88,7 @@ export default function AddWeightScreen() {
     return (
         <SafeAreaView style={styles.safeArea}>
             <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                behavior="padding"
                 style={{ flex: 1 }}>
                 <View style={styles.header}>
                     <Pressable onPress={() => router.back()} style={styles.backButton}>
@@ -96,6 +99,14 @@ export default function AddWeightScreen() {
                 </View>
 
                 <ScrollView style={styles.container}>
+                    {/* Accessory View for iOS Numeric Keyboards */}
+                    {Platform.OS === 'ios' && (
+                        <InputAccessoryView nativeID="doneAccessory">
+                            <View style={styles.accessory}>
+                                <Button onPress={() => Keyboard.dismiss()} title={t('common.done', 'Done')} />
+                            </View>
+                        </InputAccessoryView>
+                    )}
                     <Text style={styles.label}>{t('records.weight_label')}</Text>
                     <View style={styles.weightInputContainer}>
                         <TextInput
@@ -103,6 +114,7 @@ export default function AddWeightScreen() {
                             placeholder={t('records.weight_ph')}
                             placeholderTextColor={Colors[colorScheme].icon}
                             keyboardType="decimal-pad"
+                            inputAccessoryViewID="doneAccessory"
                             value={weight}
                             onChangeText={setWeight}
                         />
@@ -126,9 +138,10 @@ export default function AddWeightScreen() {
                         disabled={loading}>
                         <Text style={styles.saveButtonText}>{loading ? t('common.loading') : t('common.save')}</Text>
                     </Pressable>
+                    <View style={{ height: 150 }} />
                 </ScrollView>
             </KeyboardAvoidingView>
-
+            {/* Same ModernAlert code... */}
             <ModernAlert
                 visible={alertConfig.visible}
                 title={alertConfig.title}
@@ -236,4 +249,15 @@ const getStyles = (theme: 'light' | 'dark') =>
             fontSize: 18,
             fontWeight: 'bold',
         },
+        accessory: {
+            width: '100%',
+            height: 44,
+            flexDirection: 'row',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+            backgroundColor: '#f1f1f1',
+            paddingHorizontal: 10,
+            borderTopWidth: 1,
+            borderTopColor: '#dedede'
+        }
     });

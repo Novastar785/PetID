@@ -303,28 +303,34 @@ export default function PetProfileScreen() {
           </Animated.View>
 
           <View style={styles.tabsContainer}>
-            {[
-              { id: 'info', icon: 'information-circle' },
-              { id: 'weights', icon: 'speedometer' },
-              { id: 'vaccines', icon: 'shield-checkmark' },
-              { id: 'activities', icon: 'list' },
-              { id: 'caregivers', icon: 'people' },
-            ].map((t) => (
-              <Pressable
-                key={t.id}
-                style={[
-                  styles.tab,
-                  activeTab === t.id && styles.activeTab,
-                  { transform: [{ scale: activeTab === t.id ? 1.05 : 1 }] }
-                ]}
-                onPress={() => handleTabChange(t.id as any)}>
-                <Ionicons
-                  name={t.icon as any}
-                  size={20}
-                  color={activeTab === t.id ? 'white' : Colors[colorScheme].icon}
-                />
-              </Pressable>
-            ))}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ alignItems: 'center', paddingRight: 20 }}
+            >
+              {[
+                { id: 'info', icon: 'information-circle', label: t('pets.profile.info') },
+                { id: 'weights', icon: 'speedometer', label: t('pets.profile.weights') },
+                { id: 'vaccines', icon: 'shield-checkmark', label: t('pets.profile.vaccines') },
+                { id: 'activities', icon: 'list', label: t('pets.profile.activities') },
+                { id: 'caregivers', icon: 'people', label: t('pets.profile.caregivers') },
+              ].map((t_item) => (
+                <Pressable
+                  key={t_item.id}
+                  style={[
+                    styles.tab,
+                    activeTab === t_item.id && styles.activeTab,
+                  ]}
+                  onPress={() => handleTabChange(t_item.id as any)}>
+                  <Ionicons
+                    name={t_item.icon as any}
+                    size={20}
+                    color={activeTab === t_item.id ? 'white' : Colors[colorScheme].icon}
+                  />
+                  {/* Optional: Add label if space permits, currently icon only */}
+                </Pressable>
+              ))}
+            </ScrollView>
           </View>
 
           {activeTab === 'info' && (
@@ -619,10 +625,11 @@ const getStyles = (theme: 'light' | 'dark') =>
       borderColor: Colors[theme].border,
     },
     tab: {
-      flex: 1,
       paddingVertical: 10,
+      paddingHorizontal: 25,
       alignItems: 'center',
       borderRadius: 12,
+      marginRight: 5,
     },
     activeTab: {
       backgroundColor: Colors[theme].tint,

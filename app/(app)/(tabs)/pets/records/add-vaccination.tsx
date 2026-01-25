@@ -8,14 +8,13 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     KeyboardAvoidingView,
-    Platform,
     Pressable,
     ScrollView,
     StyleSheet,
     Text,
     TextInput,
     useColorScheme,
-    View,
+    View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -91,7 +90,7 @@ export default function AddVaccinationScreen() {
     return (
         <SafeAreaView style={styles.safeArea}>
             <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                behavior="padding"
                 style={{ flex: 1 }}>
                 <View style={styles.header}>
                     <Pressable onPress={() => router.back()} style={styles.backButton}>
@@ -101,7 +100,7 @@ export default function AddVaccinationScreen() {
                     <View style={{ width: 40 }} />
                 </View>
 
-                <ScrollView style={styles.container}>
+                <ScrollView style={styles.container} contentContainerStyle={{ flexGrow: 1 }}>
                     <Text style={styles.label}>{t('records.vaccination_name')}</Text>
                     <TextInput
                         style={styles.input}
@@ -169,6 +168,7 @@ export default function AddVaccinationScreen() {
                         disabled={loading}>
                         <Text style={styles.saveButtonText}>{loading ? t('common.loading') : t('common.save')}</Text>
                     </Pressable>
+                    <View style={{ height: 150 }} />
                 </ScrollView>
             </KeyboardAvoidingView>
 

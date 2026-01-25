@@ -2,12 +2,15 @@ import { Text, View } from '@/components/Themed';
 import Colors from '@/constants/Colors';
 import { database } from '@/lib/database';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
+  Button,
   Image,
+  InputAccessoryView,
+  Keyboard,
   KeyboardAvoidingView,
   LogBox,
   Platform,
@@ -155,10 +158,19 @@ export default function EditProfileScreen() {
     <SafeAreaView
       style={{ flex: 1, backgroundColor: Colors[colorScheme].background }}
       edges={['bottom']}>
+      <Stack.Screen options={{ headerBackTitle: t('common.back') }} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        behavior="padding">
         <ScrollView style={styles.container}>
+          {/* Accessory View for iOS Numeric Keyboards */}
+          {Platform.OS === 'ios' && (
+            <InputAccessoryView nativeID="doneAccessory">
+              <View style={styles.accessory}>
+                <Button onPress={() => Keyboard.dismiss()} title={t('common.done', 'Done')} />
+              </View>
+            </InputAccessoryView>
+          )}
           <View style={styles.avatarContainer}>
             <Pressable style={styles.avatar} onPress={pickImage}>
               {localImage ? (
@@ -205,6 +217,8 @@ export default function EditProfileScreen() {
             onChangeText={setPhone}
             keyboardType="phone-pad"
             placeholderTextColor={placeholderColor}
+            inputAccessoryViewID="doneAccessory"
+            returnKeyType="done"
           />
           <Text style={styles.label}>{t('profile.edit.email')}</Text>
           <TextInput
@@ -242,6 +256,8 @@ export default function EditProfileScreen() {
             onChangeText={setZip}
             keyboardType="numeric"
             placeholderTextColor={placeholderColor}
+            inputAccessoryViewID="doneAccessory"
+            returnKeyType="done"
           />
           <Text style={styles.label}>{t('profile.edit.emergency_contact')}</Text>
           <TextInput
@@ -257,6 +273,8 @@ export default function EditProfileScreen() {
             onChangeText={setEmergencyPhone}
             keyboardType="phone-pad"
             placeholderTextColor={placeholderColor}
+            inputAccessoryViewID="doneAccessory"
+            returnKeyType="done"
           />
 
           <Pressable style={styles.button} onPress={handleUpdateProfile}>
@@ -350,4 +368,15 @@ const getStyles = (theme: 'light' | 'dark') =>
       color: Colors[theme].text,
       textAlign: 'center',
     },
+    accessory: {
+      width: '100%',
+      height: 44,
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      alignItems: 'center',
+      backgroundColor: '#f1f1f1',
+      paddingHorizontal: 10,
+      borderTopWidth: 1,
+      borderTopColor: '#dedede'
+    }
   });

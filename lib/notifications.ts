@@ -1,4 +1,5 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { Platform } from 'react-native';
 import { database } from './database';
 
 // ID para las acciones de la notificación
@@ -261,7 +262,7 @@ export function cancelScheduledNotification(notificationId: string) {
 
 // Global handler setup needs to be done carefully
 // We'll export a setup function instead of top-level calling
-export function setupNotificationHandler() {
+export async function setupNotificationHandler() {
   const Notifications = getNotifications();
   if (!Notifications) return;
 
@@ -275,6 +276,15 @@ export function setupNotificationHandler() {
         shouldShowList: true,
       }),
     });
+
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('reminders', {
+        name: 'Reminders',
+        importance: Notifications.AndroidImportance.HIGH,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#FF231F7C',
+      });
+    }
   } catch (e) {
     console.error('Error setting notification handler:', e);
   }

@@ -10,6 +10,8 @@ import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Button,
+  InputAccessoryView,
   Keyboard,
   KeyboardAvoidingView,
   Modal,
@@ -144,6 +146,10 @@ export default function CreateReminderScreen() {
       time.getMinutes()
     );
 
+    // Ensure seconds are zeroed out
+    combined.setSeconds(0);
+    combined.setMilliseconds(0);
+
     if (combined < new Date()) {
       setAlertConfig({
         visible: true,
@@ -272,7 +278,7 @@ export default function CreateReminderScreen() {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior="padding"
         keyboardVerticalOffset={100 + insets.top}
       >
         <ScrollView
@@ -282,6 +288,14 @@ export default function CreateReminderScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={{ width: '100%', maxWidth: 600 }}>
+            {/* Accessory View for iOS Numeric Keyboards */}
+            {Platform.OS === 'ios' && (
+              <InputAccessoryView nativeID="doneAccessory">
+                <View style={styles.accessory}>
+                  <Button onPress={() => Keyboard.dismiss()} title={t('common.done', 'Done')} />
+                </View>
+              </InputAccessoryView>
+            )}
 
             <Text style={styles.label}>{t('reminders.category_label', 'Category *')}</Text>
             {Platform.OS === 'ios' ? (
@@ -695,7 +709,8 @@ export default function CreateReminderScreen() {
                   onChangeText={setNotifyBefore}
                   placeholder="15"
                   placeholderTextColor={placeholderColor}
-                  keyboardType="numeric"
+                  keyboardType="number-pad"
+                  inputAccessoryViewID="doneAccessory"
                   returnKeyType="done"
                   onSubmitEditing={() => Keyboard.dismiss()}
                 />
@@ -708,7 +723,8 @@ export default function CreateReminderScreen() {
                 <View style={styles.repeatRow}>
                   <TextInput
                     style={[styles.input, styles.repeatInput]}
-                    keyboardType="numeric"
+                    keyboardType="number-pad"
+                    inputAccessoryViewID="doneAccessory"
                     value={recurrenceInterval}
                     onChangeText={setRecurrenceInterval}
                     placeholder="1"
@@ -850,8 +866,8 @@ export default function CreateReminderScreen() {
               <Text style={styles.buttonText}>{t('reminders.save')}</Text>
             </Pressable>
 
-            {/* Spacer for floating tab bar */}
-            <View style={{ height: 130 }} />
+            {/* Spacer for floating tab bar - Reduced to avoid "ghost footer" feel while still allowing scroll */}
+            <View style={{ height: 150 }} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -998,5 +1014,16 @@ const getStyles = (theme: 'light' | 'dark') =>
       padding: 15,
       borderBottomWidth: 1,
       borderBottomColor: '#eee',
+    },
+    accessory: {
+      width: '100%',
+      height: 44,
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      alignItems: 'center',
+      backgroundColor: '#f1f1f1',
+      paddingHorizontal: 10,
+      borderTopWidth: 1,
+      borderTopColor: '#dedede'
     }
   });

@@ -143,7 +143,7 @@ export default function RemindersIndexScreen() {
           end={{ x: 1, y: 0 }}
           style={styles.headerBg}
         />
-        <View style={[styles.headerContent, { paddingTop: insets.top + 20 }]}>
+        <View style={[styles.headerContent, { paddingTop: insets.top + 20, paddingRight: 25 }]}>
           <Text style={styles.headerTitle}>{t('reminders.title')}</Text>
           <Link href="/(app)/(tabs)/reminders/create" asChild>
             <Pressable style={styles.headerAddButton}>
@@ -264,6 +264,7 @@ const getStyles = (theme: 'light' | 'dark') =>
       marginBottom: 15,
       width: '100%',
       maxWidth: 600,
+      paddingHorizontal: 0, // Ensure no double padding if parent has it
     },
     sectionTitleGroup: {
       flexDirection: 'row',

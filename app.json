@@ -2,7 +2,7 @@
   "expo": {
     "name": "PetID",
     "slug": "PetID",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "portrait",
     "icon": "assets/images/icon.png",
     "scheme": "petid",
@@ -14,9 +14,9 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.adsegom.petid",
-      "buildNumber": "6",
+      "buildNumber": "7",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleLocalizations": [
@@ -41,7 +41,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.adsegom.petid",
-      "versionCode": 6,
+      "versionCode": 7,
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -59,6 +59,13 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#5AB198"
+        }
+      ],
       "@react-native-community/datetimepicker",
       "expo-web-browser",
       [
